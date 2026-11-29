@@ -83,7 +83,7 @@ import '@/styles/legal-pages.css';
         <li>direct communications between {TRADING_NAME} and the business customer (the barbershop);</li>
         <li>B2B prospecting and business outreach to relevant UK barbershop contacts;</li>
         <li>tax, accounting and legal records {TRADING_NAME} must keep;</li>
-        <li>consented analytics on {TRADING_NAME} marketing pages;</li>
+        <li>consented analytics and cookieless page-view statistics on {TRADING_NAME} marketing pages;</li>
         <li>fraud, security and abuse-prevention records; and</li>
         <li>{TRADING_NAME} operational audit records.</li>
       </ul>
@@ -158,7 +158,8 @@ import '@/styles/legal-pages.css';
           <strong>Campaign / source information</strong> — campaign or source parameters (for example gclid, gbraid,
           wbraid or UTM values) may appear in the page URL. Where you grant Analytics consent, consent-based website
           analytics (GA4) may process relevant campaign/source information as part of ordinary analytics measurement
-          (see Website analytics below). {TRADING_NAME} does <strong>not</strong> separately persist those checkout
+          (see Website analytics below). Cookieless page-view statistics receive the page address, which can include
+          these parameters (see Page-view statistics below). {TRADING_NAME} does <strong>not</strong> separately persist those checkout
           campaign identifiers into Stripe Checkout metadata or internal fulfilment email. There is no dedicated
           {TRADING_NAME} attribution cookie or localStorage. Google Ads website tags remain inactive on Production.
         </li>
@@ -283,6 +284,18 @@ import '@/styles/legal-pages.css';
           in its data processing terms (including applicable Standard Contractual Clauses).
         </li>
         <li>
+          <strong>Page-view statistics (Vercel Web Analytics)</strong> — on {TRADING_NAME} marketing pages we count page
+          views using Vercel Web Analytics. It sets no cookies and runs whether or not you accept Analytics cookies. With
+          a page view it may record the time, the page address (which can include campaign parameters such as UTMs), the
+          referring page, an approximate location, and your device type, operating system and browser. Vercel states that
+          it tells visitors apart using a hash created from the incoming request, and that this visitor session is
+          automatically discarded after 24 hours (see Vercel&rsquo;s
+          <a href="https://vercel.com/docs/analytics/privacy-policy">Web Analytics privacy information</a>). Live
+          barbershop booking and storefront pages and private preview pages do not use it.
+          <strong>Purpose:</strong> understanding which marketing pages are visited and how visitors reach them.
+          <strong>Legal basis (UK):</strong> legitimate interests. ({TRADING_NAME} as independent controller.)
+        </li>
+        <li>
           <strong>Google Ads (currently inactive)</strong> — Production does not currently configure Google Ads
           measurement IDs, conversion labels, or remarketing tags. Cookie settings do not currently offer Advertising
           measurement or Personalised advertising choices. We do <strong>not</strong> use Google Ads Enhanced
@@ -351,6 +364,11 @@ import '@/styles/legal-pages.css';
           for the current Analytics account configuration. Direct contractual provider: Google Ireland Limited
           (adequacy-covered UK→Ireland path; Google may process internationally under its processing terms as described
           under &ldquo;Website analytics&rdquo; above).
+        </li>
+        <li>
+          <strong>Vercel Web Analytics</strong> — cookieless page-view statistics on {TRADING_NAME} marketing pages only
+          (see &ldquo;Page-view statistics&rdquo; above). These are not used on live barbershop booking or storefront
+          pages.
         </li>
         <li>
           <strong>Google Ads</strong> — INACTIVE / DORMANT on Production (no Ads measurement ID / purchase conversion
@@ -445,8 +463,8 @@ import '@/styles/legal-pages.css';
       <p>
         We use necessary cookies and similar technologies to run the website (for example security, payments-related
         flows, forms, remembering your privacy choices, and keeping a barbershop admin signed in). With your permission
-        on {TRADING_NAME} marketing pages, we also use analytics technologies as described in our
-        <a href="/cookies">Cookie Policy</a>.
+        on {TRADING_NAME} marketing pages, we also use Google Analytics. Our <a href="/cookies">Cookie Policy</a>
+        describes it, together with the cookieless page-view statistics that run without that permission.
       </p>
       <p>
         Admin login uses necessary first-party session cookies so you can stay signed in while managing your shop. Full

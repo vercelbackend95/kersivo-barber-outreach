@@ -43,7 +43,7 @@ const consentDays = Math.round(CONSENT_MAX_AGE_SECONDS / (24 * 60 * 60));
         {consentDays} days). You can reopen preferences at any time via <strong>Cookie settings</strong> in the footer.
       </p>
       <p>
-        We use Google Consent Mode v2 with a privacy-first approach: analytics tags are not loaded until you grant
+        We use Google Consent Mode v2 with a privacy-first approach: Google Analytics tags are not loaded until you grant
         Analytics permission. Advertising-related Consent Mode signals remain denied while Google Ads is inactive on
         Production (see below). The marketing-site cookie consent controls described in this policy govern
         {TRADING_NAME} marketing surfaces. They do not govern live tenant barbershop shop journeys. {TRADING_NAME}
@@ -59,12 +59,22 @@ const consentDays = Math.round(CONSENT_MAX_AGE_SECONDS / (24 * 60 * 60));
         barbershop admin signed in so you can manage your workspace securely without logging in on every visit. When a
         valid admin session cookie is present, opening the Admin &amp; Shop product preview takes you straight to your
         signed-in workspace (without signing in with Google again). These cannot be switched off through the preference
-        tool. The first-party cookie <code>kersivo_internal</code> marks visits from the KERSIVO team so they can be excluded from analytics.
+        tool. The first-party cookie <code>kersivo_internal</code> marks visits from the KERSIVO team so they can be excluded from Google Analytics.
       </p>
       <h3>Analytics</h3>
       <p>
         Off by default. When accepted, Google Analytics 4 helps us understand how visitors use the site. Provider:
         Google. This is currently the only optional category offered in Cookie settings on Production.
+      </p>
+      <h3>Page-view statistics without cookies</h3>
+      <p>
+        We use Vercel Web Analytics to count page views on {TRADING_NAME} marketing pages. Provider: Vercel, which also
+        hosts this website. It sets no cookies and we do not use it to store anything on your device, so it runs whether
+        or not you accept Analytics cookies. With a page view it may record the time, the page address (which can include
+        campaign parameters such as UTMs), the referring page, an approximate location, and your device type, operating
+        system and browser. Vercel states that it tells visitors apart using a hash created from the incoming request,
+        and that this visitor session is automatically discarded after 24 hours. See Vercel&rsquo;s
+        <a href="https://vercel.com/docs/analytics/privacy-policy">Web Analytics privacy information</a>.
       </p>
       <h3>Google Ads (currently inactive)</h3>
       <p>
