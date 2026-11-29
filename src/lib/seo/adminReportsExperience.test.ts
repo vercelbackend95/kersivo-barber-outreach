@@ -17,7 +17,7 @@ import { buildAdminReportsJsonLd } from './adminReportsJsonLd';
 import { MARKETING_SITEMAP_ENTRIES } from './marketingSitemap';
 import { MARKETING_NAV_ITEMS } from '@/lib/nav/marketingNavigation';
 import { buildLlmsTxt } from '@/pages/llms.txt';
-import { buildKarStudioData } from '@/lib/landing/kar/reportsDemo';
+import { buildKarStudioData, buildKarStudioRange } from '@/lib/landing/kar/reportsDemo';
 import { karChartPaths, karKpis, normalise, resample } from '@/lib/landing/kar/studioFormat';
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
@@ -87,8 +87,12 @@ describe('/barbershop-reports (Admin & Reports)', () => {
     expect(KAR_CHAPTERS.map((c) => c.section)).toEqual(['Bookings', 'Team', 'Reports', 'Clients', 'Sales']);
   });
 
-  it('feeds the studio from the demo dashboard data for every range', () => {
-    const data = buildKarStudioData();
+  // One whole week, before opening, mid-afternoon and late evening (London is on GMT in these dates).
+  const WEEK = ['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28'];
+  const CLOCKS = WEEK.flatMap((day) => ['06:00', '14:10', '23:30'].map((time) => `${day}T${time}:00.000Z`));
+
+  it.each(CLOCKS)('feeds the studio from the demo dashboard data for every range at %s', (clock) => {
+    const data = buildKarStudioData(new Date(clock));
     for (const key of ['1d', '7d', '30d', '1y'] as const) {
       const range = data[key];
       expect(range.bookings).toBeGreaterThan(0);
@@ -101,6 +105,16 @@ describe('/barbershop-reports (Admin & Reports)', () => {
       expect(area.endsWith('Z')).toBe(true);
     }
     expect(data['7d'].busiestBarber).toBe(data['7d'].leaderboard[0].name);
+  }, 20_000);
+
+  it('shows the last day the shop traded in the 1 Day view when it is closed', () => {
+    const day = (iso: string) => buildKarStudioRange('1d', new Date(iso));
+    // Saturday 28 November, then the closed Sunday and Monday after it.
+    const saturday = day('2026-11-28T23:55:00.000Z');
+    expect(day('2026-11-29T10:00:00.000Z')).toEqual(saturday);
+    expect(day('2026-11-30T10:00:00.000Z')).toEqual(saturday);
+    // The same on British Summer Time.
+    expect(day('2026-06-14T23:30:00.000Z')).toEqual(day('2026-06-13T22:55:00.000Z'));
   });
 
   it('keeps three.js out of first paint and the page free of Prisma', () => {
