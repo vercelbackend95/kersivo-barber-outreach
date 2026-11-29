@@ -5,6 +5,9 @@
  * (src/lib/admin/heritageDemoFixtures/reports.ts, no database) and shapes it into the
  * small JSON the page's studio animates. Client-safe and pure: runs in the page frontmatter.
  */
+import { fromZonedTime } from 'date-fns-tz';
+import { dayKeyDaysAgo } from '@/lib/admin/blacklineDemoFixtures/time';
+import { heritageTradingWindow } from '@/lib/admin/heritageDemoFixtures/catalog';
 import { getHeritageReportsResponse } from '@/lib/admin/heritageDemoFixtures/reports';
 import { ADMIN_REPORTS_TIMEZONE } from '@/lib/admin/reportsRange';
 
@@ -81,9 +84,24 @@ const dayLabel = (fromIso: string, offset: number, withWeekday: boolean) => {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function buildKarStudioRange(key: KarRangeKey): KarStudioRange {
+/**
+ * The demo shop is closed on Sunday and Monday, so on those days the 1 Day view would be empty.
+ * It shows the latest day the shop traded instead, taken at the end of that day.
+ */
+function latestTradingClock(now: Date): Date {
+  for (let ago = 0; ago < 7; ago += 1) {
+    const dayKey = dayKeyDaysAgo(ago, now);
+    if (heritageTradingWindow(dayKey)) {
+      return ago === 0 ? now : fromZonedTime(`${dayKey}T23:55:00.000`, ADMIN_REPORTS_TIMEZONE);
+    }
+  }
+  return now;
+}
+
+export function buildKarStudioRange(key: KarRangeKey, now = new Date()): KarStudioRange {
   const meta = KAR_STUDIO_RANGES.find((r) => r.key === key)!;
-  const payload = getHeritageReportsResponse(key);
+  const clock = key === '1d' ? latestTradingClock(now) : now;
+  const payload = getHeritageReportsResponse(key, undefined, undefined, clock);
   const from = payload.rangeBoundaries.from;
   const to = payload.rangeBoundaries.to;
 
@@ -119,7 +137,7 @@ export function buildKarStudioRange(key: KarRangeKey): KarStudioRange {
       value[i] += row.computedValueGbp ?? 0;
     }
     // Leaderboard counts the bookings a barber kept, as the dashboard's busiest-barber figure does.
-    if (!/CANCEL/i.test(row.status)) perBarber.set(row.barberName, (perBarber.get(row.barberName) ?? 0) + 1);
+    if (!/CANCEL|NO_SHOW/i.test(row.status)) perBarber.set(row.barberName, (perBarber.get(row.barberName) ?? 0) + 1);
   }
 
   const leaderboard = [...perBarber.entries()]
@@ -152,8 +170,8 @@ export function buildKarStudioRange(key: KarRangeKey): KarStudioRange {
   };
 }
 
-export function buildKarStudioData(): Record<KarRangeKey, KarStudioRange> {
-  return Object.fromEntries(KAR_STUDIO_RANGES.map((r) => [r.key, buildKarStudioRange(r.key)])) as Record<
+export function buildKarStudioData(now = new Date()): Record<KarRangeKey, KarStudioRange> {
+  return Object.fromEntries(KAR_STUDIO_RANGES.map((r) => [r.key, buildKarStudioRange(r.key, now)])) as Record<
     KarRangeKey,
     KarStudioRange
   >;
