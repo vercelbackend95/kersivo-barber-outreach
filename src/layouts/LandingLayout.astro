@@ -1,6 +1,7 @@
 ---
 import SafariEdgeProbes from '@/components/SafariEdgeProbes.astro';
 import { ClientRouter } from 'astro:transitions';
+import Analytics from '@vercel/analytics/astro';
 import GoogleAnalytics from '@/components/seo/GoogleAnalytics.astro';
 import CookieConsentMount from '@/components/consent/CookieConsentMount.astro';
 import FaviconLinks from '@/components/seo/FaviconLinks.astro';
@@ -92,15 +93,6 @@ const jsonLdBlocks = jsonLd
     </style>
     {/* fallback="none": browsers without view transitions keep normal page loads, so the veil can never stick. */}
     <ClientRouter fallback="none" />
-    {/* Vercel Web Analytics: cookieless page-view counts (no cookies or device storage, so it runs
-        without consent). Marketing layout only, so private /preview/{token} and admin URLs are never
-        sent. The script is served by Vercel at /_vercel/insights once Web Analytics is enabled. */}
-    {import.meta.env.PROD && (
-      <>
-        <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-        <script is:inline defer src="/_vercel/insights/script.js"></script>
-      </>
-    )}
     <slot name="head" />
   </head>
   <body>
@@ -113,6 +105,11 @@ const jsonLdBlocks = jsonLd
       <CookieConsentMount />
     </div>
     <InitDataTrackScript />
+    {/* Vercel Web Analytics: cookieless page-view counts (no cookies or device storage, so it runs
+        without consent). Marketing layout only, so private /preview/{token} and admin URLs are never
+        sent. Keep it in the body (a custom element would end <head> early) and not persisted, so each
+        client-side navigation counts a page view. Needs Web Analytics enabled on the Vercel project. */}
+    {import.meta.env.PROD && <Analytics />}
     <SafariEdgeProbes />
   </body>
 </html>
