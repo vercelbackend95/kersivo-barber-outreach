@@ -150,7 +150,7 @@ describe('marketing sitemap', () => {
     expect(privacy).toContain('Last updated: {formatLegalPageDate(PRIVACY_POLICY_LAST_UPDATED_ISO)}');
     expect(cookies).toContain('Last updated: {formatLegalPageDate(COOKIE_POLICY_LAST_UPDATED_ISO)}');
     expect(formatLegalPageDate(PRIVACY_POLICY_LAST_UPDATED_ISO)).toBe('31 October 2026');
-    expect(formatLegalPageDate(COOKIE_POLICY_LAST_UPDATED_ISO)).toBe('25 September 2026');
+    expect(formatLegalPageDate(COOKIE_POLICY_LAST_UPDATED_ISO)).toBe('29 November 2026');
     const byLoc = Object.fromEntries(buildMarketingSitemapEntries().map(({loc,lastmod})=>[loc,lastmod]));
     expect(byLoc['https://kersivo.co.uk/privacy']).toBe(PRIVACY_POLICY_LAST_UPDATED_ISO);
     expect(byLoc['https://kersivo.co.uk/cookies']).toBe(COOKIE_POLICY_LAST_UPDATED_ISO);
@@ -179,7 +179,7 @@ describe('marketing sitemap', () => {
     expect(locMatches).toEqual([...EXPECTED_LOCS]);
     expect(xml).not.toContain('2026-07-18');
     expect(xml).not.toContain('<lastmod>2026-07-18</lastmod>');
-    expect(xml).toContain('<lastmod>2026-09-25</lastmod>');
+    expect(xml).toContain(`<lastmod>${COOKIE_POLICY_LAST_UPDATED_ISO}</lastmod>`);
     expect(xml).not.toContain('<lastmod>2026-10-05</lastmod>');
     expect(xml).toContain('<lastmod>2026-10-06</lastmod>');
     expect(xml).toContain('<lastmod>2026-10-17</lastmod>');
