@@ -1,7 +1,8 @@
 # City pages playbook — `/barbershop-websites/{city}`
 
 Published: London (`src/lib/seo/cityPages/london.ts`), Birmingham (`src/lib/seo/cityPages/birmingham.ts`) and
-Bournemouth (`src/lib/seo/cityPages/bournemouth.ts`), all researched and checked 24 November 2026.
+Bournemouth (`src/lib/seo/cityPages/bournemouth.ts`), all researched and checked 24 November 2026, and Leeds
+(`src/lib/seo/cityPages/leeds.ts`), checked 30 November 2026.
 This is the workflow for adding the next city. A city ships only with its own research file; there is no
 way to publish a city by name alone, so we never end up with thin, name-swapped pages.
 
@@ -114,3 +115,25 @@ the targeting follows the query pattern, title and H1. Confirm volumes in Search
   notice, MTD press release, Google Business Profile Help pages, Stripe UK pricing (`stripeFacts.ts`).
 - The walkthrough is set on Alcester Road in Moseley; its service (skin fade + beard trim) shows a fictional £32 via `journey.servicePrice`; the calculator
   keeps the £25 fade. Search volumes not checked (no keyword tool connected).
+
+## Leeds sources (checked 30 November 2026)
+
+- Booksy: stand-alone adult skin fade list prices on the Booksy pages of 13 Leeds barbershops, listed in
+  `LEEDS_FADE_SAMPLE` (mobile barbers, kids' and student prices, and shops whose pages showed two different fade
+  prices left out): £15–£30, middle price £18 (calculator default), 10 of 13 at £20 or less, LS6 (3 shops) £16–£18.
+  **Open item before merge:** these prices were read through search-engine copies of the Booksy pages, because a
+  direct read of booksy.com was not permitted in the session that wrote the page. Re-read the first page of
+  `https://booksy.com/en-gb/s/skin-fade/1471373_leeds` (or each shop page), then update `LEEDS_FADE_SAMPLE`, the
+  bands, `marketIntro`, the snippet and the Leeds tests together.
+- Leeds City Council, "Changes to business rates from 2026" (no page date): the five 2026/27 multipliers with their
+  rateable value bands, transitional relief, the Supporting Small Business scheme.
+- Leeds City Council, "Business rates multipliers: Retail, Hospitality and Leisure (RHL)" (no page date): appointment-only
+  premises "such as gyms or hairdressers" still count as open to the public; online bookings do not disqualify.
+- Leeds City Council, "Relief from business rates": SBRR eligibility, apply online.
+- GOV.UK business rates relief guide, small business rate relief (£12,000 / taper to £15,000; relief on the first
+  property kept for 36 months after taking a second on or after 27 November 2025) and supporting small business
+  relief (2026/27 rise capped at £800 or a percentage, whichever is greater). MTD press release (5 Oct 2026), re-read.
+- Shared, read on 24 November 2026 for Birmingham: TrimCheck chair-rental band (names Leeds), the Barber Board UK
+  big-city fade band, Google Business Profile Help pages. Stripe UK pricing from `stripeFacts.ts`.
+- The walkthrough is set on Harrogate Road in Chapel Allerton; its service (taper fade + beard shape) shows a fictional
+  £26 via `journey.servicePrice`; the calculator keeps the £18 fade. Search volumes not checked (no keyword tool connected).

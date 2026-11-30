@@ -18,6 +18,7 @@ import {
 import { LONDON_CITY_PAGE as LONDON } from './cityPages/london';
 import { BOURNEMOUTH_CITY_PAGE as BOURNEMOUTH } from './cityPages/bournemouth';
 import { BIRMINGHAM_CITY_PAGE as BIRMINGHAM } from './cityPages/birmingham';
+import { LEEDS_CITY_PAGE as LEEDS, LEEDS_FADE_SAMPLE } from './cityPages/leeds';
 import { STRIPE_FEES_NOTE } from '@/lib/pricing/claimsPolicy';
 import { MARKETING_SITEMAP_ENTRIES } from './marketingSitemap';
 import { CONTENT_CHANGED_ISO, getStaticPageLastModified } from './pageDates';
@@ -36,7 +37,7 @@ describe('city page registry', () => {
     expect(getCityPagePath(LONDON)).toBe('/barbershop-websites/london');
     expect(getCityPage('london')).toBe(LONDON);
     expect(getCityPage('LONDON')).toBe(LONDON);
-    expect(getCityPage('leeds')).toBeUndefined();
+    expect(getCityPage('manchester')).toBeUndefined();
     expect(getCityPage(undefined)).toBeUndefined();
   });
 
@@ -492,6 +493,111 @@ describe('Birmingham city page', () => {
   it('works the target queries into the H1 and copy', () => {
     expect(buildCityPageH1(BIRMINGHAM)).toBe('Barbershop website design for Birmingham shops');
     expect(BIRMINGHAM.targetQueries).toContain('barbershop website design Birmingham');
+  });
+});
+
+describe('Leeds city page', () => {
+  it('is published at /barbershop-websites/leeds with its own research date', () => {
+    expect(getCityPage('leeds')).toBe(LEEDS);
+    expect(getCityPagePath(LEEDS)).toBe('/barbershop-websites/leeds');
+    expect(LEEDS.nation).toBe('England');
+    expect(LEEDS.checkedIso).toBe('2026-11-30');
+  });
+
+  it('leads its snippet on Fresha’s minimum fee on a cheap Leeds fade', () => {
+    expect(buildCityPageTitle(LEEDS)).toBe('Barbershop Website Design Leeds: Own Site + Booking, £39');
+    expect(buildCityPageDescription(LEEDS)).toBe(
+      'A Leeds fade sits near £18, so Fresha’s £4 minimum outweighs its 20% fee. Own site and booking: £39/month flat. 0% KERSIVO commission (Stripe fees apply).',
+    );
+    expect(LEEDS.marketIntro.join(' ')).toContain('so its £4 minimum applies instead');
+  });
+
+  it('derives the price band, middle price and LS6 band from the listed shop sample', () => {
+    const prices = LEEDS_FADE_SAMPLE.map((row) => row.price).sort((a, b) => a - b);
+    expect(prices).toHaveLength(13);
+    expect(prices[0]).toBe(15);
+    expect(prices[prices.length - 1]).toBe(30);
+    expect(prices[Math.floor(prices.length / 2)]).toBe(LEEDS.calculator.price);
+    expect(prices.filter((price) => price <= 20)).toHaveLength(10);
+    const ls6 = LEEDS_FADE_SAMPLE.filter((row) => row.area === 'LS6').map((row) => row.price);
+    expect([ls6.length, Math.min(...ls6), Math.max(...ls6)]).toEqual([3, 16, 18]);
+    expect(LEEDS.prices.map((band) => band.value)).toEqual(['£15–£30', '£16–£18', '10 of 13', '£16–£30']);
+  });
+
+  it('builds Home > Barbershop Websites > Leeds', () => {
+    const crumbs = buildCityBreadcrumbJsonLd(LEEDS);
+    expect((crumbs.itemListElement as Array<Record<string, unknown>>).map((item) => [item.name, item.item])).toEqual([
+      ['Home', 'https://kersivo.co.uk/'],
+      ['Barbershop Websites', 'https://kersivo.co.uk/barbershop-websites'],
+      ['Leeds', 'https://kersivo.co.uk/barbershop-websites/leeds'],
+    ]);
+  });
+
+  it('has five Leeds questions: switching, deposits, Google Maps, rates and price', () => {
+    const faqs = getCityFaqs(LEEDS);
+    expect(faqs).toHaveLength(5);
+    const questions = faqs.map((faq) => faq.question);
+    for (const question of questions) expect(question).toContain('Leeds');
+    const joined = questions.join(' ');
+    for (const topic of [/Booksy or Fresha/, /[Dd]eposits/, /Google Maps/, /business rates/, /Making Tax Digital/, /KERSIVO/]) expect(joined).toMatch(topic);
+    const items = buildCityFaqJsonLd(LEEDS).mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
+    expect(items).toHaveLength(5);
+    items.forEach((item, index) => {
+      expect(item.name).toBe(faqs[index].question);
+      expect(item.acceptedAnswer.text).toBe(faqs[index].answer.join(' '));
+    });
+  });
+
+  it('prices one new client at the £18 Leeds middle skin fade, where Fresha’s minimum applies', () => {
+    expect(LEEDS.calculator.price).toBe(18);
+    const r = calculateCityScenario({ ...LEEDS.calculator, paymentMode: 'deposit' });
+    const byId = Object.fromEntries(r.competitors.map((c) => [c.id, c]));
+    expect(byId.booksy.feePerNewClient).toBe(5.4);
+    expect(byId.fresha.feePerNewClient).toBe(4);
+    expect(byId.treatwell.feePerNewClient).toBe(6.3);
+    expect(byId.booksy.feesToMatchKersivo).toBe(8);
+    expect(byId.fresha.feesToMatchKersivo).toBe(10);
+    expect(byId.treatwell.feesToMatchKersivo).toBe(7);
+    expect(getCityFaqs(LEEDS).find((faq) => faq.id === 'price')!.answer.join(' ')).toContain('Fresha’s new-client fee comes to £4 each');
+  });
+
+  it('works out the Stripe fee examples from the verified Stripe facts', () => {
+    const cards = LEEDS.costs.find((cost) => cost.id === 'cards')!;
+    expect(cards.figure).toBe('28p');
+    const body = cards.body.join(' ');
+    expect(body).toContain('1.5% + 20p');
+    expect(body).toContain('47p on an £18 fade paid in full');
+    expect(body).toContain(STRIPE_FEES_NOTE);
+  });
+
+  it('cites Leeds City Council and GOV.UK for the 2026/27 multipliers and reliefs', () => {
+    const rates = LEEDS.costs.find((cost) => cost.id === 'rates')!;
+    expect(rates.sourceIds).toEqual(expect.arrayContaining(['lccChanges2026', 'lccRhl', 'lccRelief', 'govSbrr', 'govSsb']));
+    const body = rates.body.join(' ');
+    expect(body).toMatch(/Leeds City Council/);
+    expect(body).toMatch(/38\.2p/);
+    expect(body).toMatch(/hairdressers/);
+    expect(body).toMatch(/£12,000/);
+    expect(body).toMatch(/36 months/);
+    const mtd = LEEDS.costs.find((cost) => cost.id === 'mtd')!.body.join(' ');
+    expect(mtd).toMatch(/6 April 2027/);
+    expect(mtd).toMatch(/£30,000/);
+  });
+
+  it('sets the walkthrough in Chapel Allerton and names real Leeds districts', () => {
+    expect(LEEDS.journey.district).toBe('Chapel Allerton');
+    expect(LEEDS.areas.map((area) => area.name)).toEqual([
+      'City centre, the Headrow and the South Bank',
+      'Headingley, Hyde Park and Woodhouse',
+      'Chapel Allerton, Roundhay and Horsforth',
+    ]);
+    const places = LEEDS.areas.flatMap((area) => area.places);
+    for (const place of ['Briggate', 'Otley Road', 'Hyde Park Corner', 'Chapel Allerton', 'Horsforth']) expect(places).toContain(place);
+  });
+
+  it('works the target queries into the H1', () => {
+    expect(buildCityPageH1(LEEDS)).toBe('Barbershop website design for Leeds shops');
+    expect(LEEDS.targetQueries).toContain('barbershop website design Leeds');
   });
 });
 
