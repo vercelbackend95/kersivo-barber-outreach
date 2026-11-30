@@ -50,10 +50,10 @@ import { VAGARO_ALTERNATIVE_LAST_UPDATED_ISO, VAGARO_ALTERNATIVE_PAGE_PATH } fro
 /**
  * Seeded from `git log -1 --format=%cs -- <page source>` on 28 October 2026, then updated by hand
  * when a page was rebuilt: /barbershop-websites on 13 Nov 2026 (city guide cards added 24 Nov 2026, city
- * guide links in the check-up 26 Nov 2026), /barbershop-website-design on 14 Nov 2026, 25 Nov 2026 and
+ * guide links in the check-up 26 Nov 2026, Leeds card 30 Nov 2026), /barbershop-website-design on 14 Nov 2026, 25 Nov 2026 and
  * 26 Nov 2026 (free-preview title and description, local guides under the FAQ; audit P2).
  */
-export const BARBERSHOP_WEBSITES_LAST_MODIFIED_ISO = '2026-11-26';
+export const BARBERSHOP_WEBSITES_LAST_MODIFIED_ISO = '2026-11-30';
 export const BARBERSHOP_WEBSITE_DESIGN_LAST_MODIFIED_ISO = '2026-11-26';
 /** /barbershop-online-booking dates itself (rebuilt 25 Nov 2026); re-exported for the sitemap. */
 export { BARBERSHOP_ONLINE_BOOKING_LAST_MODIFIED_ISO };
@@ -132,7 +132,10 @@ export const CONTENT_CHANGED_ISO: Readonly<Record<string, string>> = {
   // Title within 60 characters, led by the problem the reports answer (26 Nov, audit P2-6).
   [KAR_PAGE_PATH]: '2026-11-26',
   // Each city's own title and description from its research (26 Nov, audit P2-4); the visible research date stays.
-  ...Object.fromEntries(PUBLISHED_CITY_PAGES.map((city) => [getCityPagePath(city), '2026-11-26'])),
+  // Cities researched after that date launched with their own snippet and are dated by their research check.
+  ...Object.fromEntries(
+    PUBLISHED_CITY_PAGES.filter((city) => city.checkedIso < '2026-11-26').map((city) => [getCityPagePath(city), '2026-11-26']),
+  ),
 };
 
 export function getStaticPageLastModified(path: string): string {

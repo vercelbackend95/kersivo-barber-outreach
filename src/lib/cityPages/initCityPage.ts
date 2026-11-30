@@ -184,6 +184,8 @@ function initRoute(root: HTMLElement): Cleanup | null {
   route.addEventListener('click', onClick);
   route.addEventListener('keydown', onKey);
   route.dataset.cwStep = tabs[0].dataset.cwTab;
+  // Tabs work, so inactive steps can fold their rule line away (without JS every step shows all its text).
+  route.dataset.cwLive = '';
   return () => {
     route.removeEventListener('click', onClick);
     route.removeEventListener('keydown', onKey);

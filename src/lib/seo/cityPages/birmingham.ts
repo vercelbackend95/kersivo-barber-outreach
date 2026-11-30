@@ -156,13 +156,39 @@ export const BIRMINGHAM_CITY_PAGE: CityPage = {
     shopDomain: 'heritagegrooming.co.uk',
     service: 'Skin fade + beard trim',
     servicePrice: 32,
+    serviceMinutes: 60,
     slot: 'Fri 17:45',
+    barber: 'owen',
+    clock: '16:52',
+    closes: '20:00',
     product: 'Beard oil',
     productPrice: 14,
+    productImage: 'barrow-beard-oil',
     shelf: [
-      { name: 'Matte clay', price: 13 },
-      { name: 'Sea salt spray', price: 11 },
+      { name: 'Matte clay', price: 13, image: 'kestrel-matte-clay' },
+      { name: 'Sea salt spray', price: 11, image: 'halden-sea-salt-spray' },
     ],
+    lead: 'One Friday-evening booking in Moseley, step by step: what the client sees, and where a directory would have stepped in and charged a fee.',
+    scenes: {
+      search:
+        'Friday, just before five: someone stepping off the bus in Moseley Village wants a tidy-up before the weekend and searches “barber near me” on Alcester Road.',
+      profile:
+        'Your Business Profile opens with your website and booking link side by side, so the tap lands in your diary rather than on a list of shops from Kings Heath to Balsall Heath.',
+      book: 'Owen still has 17:45 open, so they book a skin fade with a beard trim in his chair and put the deposit down by card.',
+      pickup: 'A bottle of beard oil goes in the basket to collect, since the trim reminded them the last one ran out.',
+    },
+    map: {
+      streets: [
+        { name: 'Alcester Road', d: 'M90 -10 C98 110 118 230 140 410', kind: 'main', labelAt: 66 },
+        { name: 'Salisbury Road', d: 'M-10 86 C70 82 160 74 250 68', kind: 'side', labelAt: 56 },
+        { name: 'St Mary’s Row', d: 'M112 192 C160 186 200 180 250 176', kind: 'side', labelAt: 10 },
+        { name: 'Woodbridge Road', d: 'M-10 232 C40 224 80 214 113 205', kind: 'side', labelAt: 4 },
+      ],
+      minor: ['M30 -10 C32 120 34 260 36 410', 'M200 -10 C202 120 204 260 206 410', 'M130 330 C170 326 210 322 250 320'],
+      green: ['M160 220 C190 214 220 218 236 226 L236 286 L164 290 Z'],
+      shop: { x: 51.5, y: 65 },
+      you: { x: 30, y: 74 },
+    },
   },
   faqs: [
     {

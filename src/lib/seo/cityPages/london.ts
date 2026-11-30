@@ -144,13 +144,39 @@ export const LONDON_CITY_PAGE: CityPage = {
     shopName: 'Heritage Grooming',
     shopDomain: 'heritagegrooming.co.uk',
     service: 'Skin fade',
+    serviceMinutes: 45,
     slot: 'Sat 10:15',
+    barber: 'kit',
+    clock: '09:04',
+    closes: '18:00',
     product: 'Matt clay',
     productPrice: 14,
+    productImage: 'kestrel-matte-clay',
     shelf: [
-      { name: 'Water-based pomade', price: 12 },
-      { name: 'Beard oil', price: 15 },
+      { name: 'Water-based pomade', price: 12, image: 'oakmoss-firm-pomade' },
+      { name: 'Beard oil', price: 15, image: 'barrow-beard-oil' },
     ],
+    lead: 'Follow one Saturday booking in Peckham, from a Maps search by the station to a deposit paid on the shop’s own domain.',
+    scenes: {
+      search:
+        'Just after nine on a Saturday, someone coming out of Peckham Rye station wants a fade before lunch and types “barber near me” on Rye Lane.',
+      profile:
+        'Your Business Profile is the result they open, and its Book button goes to your own booking page instead of a marketplace list of every shop between Peckham and Camberwell.',
+      book: 'Kit is free at 10:15, so they book the skin fade with him and leave a deposit by card; the rest is settled at the chair.',
+      pickup: 'On the way out of the booking page they add a tin of matt clay, so it is waiting on the counter when they sit down.',
+    },
+    map: {
+      streets: [
+        { name: 'Rye Lane', d: 'M110 -10 C112 100 116 220 122 410', kind: 'main', labelAt: 27 },
+        { name: 'Peckham High Street', d: 'M-10 92 C60 88 160 82 250 78', kind: 'main', labelAt: 50 },
+        { name: 'Choumert Road', d: 'M-10 268 C40 262 80 256 117 250', kind: 'side', labelAt: 16 },
+      ],
+      minor: ['M40 -10 C42 120 44 260 46 410', 'M190 -10 C188 120 186 260 184 410', 'M120 330 C160 334 200 338 250 340'],
+      green: ['M150 222 C180 214 220 218 236 228 L236 296 L150 296 Z'],
+      rail: { d: 'M-10 190 C80 184 160 176 250 170', station: 'Peckham Rye', at: { x: 46.5, y: 45.5 } },
+      shop: { x: 50.5, y: 82 },
+      you: { x: 34, y: 58 },
+    },
   },
   faqs: [
     {

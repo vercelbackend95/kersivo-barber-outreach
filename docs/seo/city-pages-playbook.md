@@ -1,7 +1,8 @@
 # City pages playbook — `/barbershop-websites/{city}`
 
 Published: London (`src/lib/seo/cityPages/london.ts`), Birmingham (`src/lib/seo/cityPages/birmingham.ts`) and
-Bournemouth (`src/lib/seo/cityPages/bournemouth.ts`), all researched and checked 24 November 2026.
+Bournemouth (`src/lib/seo/cityPages/bournemouth.ts`), all researched and checked 24 November 2026, and Leeds
+(`src/lib/seo/cityPages/leeds.ts`), checked 30 November 2026.
 This is the workflow for adding the next city. A city ships only with its own research file; there is no
 way to publish a city by name alone, so we never end up with thin, name-swapped pages.
 
@@ -36,6 +37,13 @@ way to publish a city by name alone, so we never end up with thin, name-swapped 
      we would configure. No footfall numbers, rankings, counts or invented local stats.
    - Journey: a real district and street (no house numbers); the shop is the fictional Heritage Grooming
      demo, labelled as fictional on the page. Never use a name that could be a real local shop.
+     The "Maps to booked" section draws everything from the city's journey, so each city writes its own:
+     `lead` and the four `scenes` (no sentence shared with another city), a slot, phone `clock` and
+     closing time, a demo `barber` who works that weekday, product photos from the Heritage demo, and a
+     schematic `map` (240 × 400 viewBox) with the real streets around the walk-through spot, each path
+     drawn left to right or top to bottom so its label reads upright. Only name streets (and a station)
+     you have checked; side roads and green spaces stay unnamed. `src/lib/cityPages/journey.test.ts`
+     checks the barber's shift, the clock, the photos and the map points.
    - FAQ: 4–5 questions that name the city. Deposits: the payment mode is per shop
      (`ShopSettings.bookingPaymentMode`), not per slot; say so.
 2. **Check every claim against the house rules** (`CLAUDE.md`, `src/lib/pricing/claimsPolicy.ts`):
@@ -114,3 +122,25 @@ the targeting follows the query pattern, title and H1. Confirm volumes in Search
   notice, MTD press release, Google Business Profile Help pages, Stripe UK pricing (`stripeFacts.ts`).
 - The walkthrough is set on Alcester Road in Moseley; its service (skin fade + beard trim) shows a fictional £32 via `journey.servicePrice`; the calculator
   keeps the £25 fade. Search volumes not checked (no keyword tool connected).
+
+## Leeds sources (checked 30 November 2026)
+
+- Booksy: stand-alone adult skin fade list prices on the Booksy pages of 13 Leeds barbershops, listed in
+  `LEEDS_FADE_SAMPLE` (mobile barbers, kids' and student prices, and shops whose pages showed two different fade
+  prices left out): £15–£30, middle price £18 (calculator default), 10 of 13 at £20 or less, LS6 (3 shops) £16–£18.
+  **Open item before merge:** these prices were read through search-engine copies of the Booksy pages, because a
+  direct read of booksy.com was not permitted in the session that wrote the page. Re-read the first page of
+  `https://booksy.com/en-gb/s/skin-fade/1471373_leeds` (or each shop page), then update `LEEDS_FADE_SAMPLE`, the
+  bands, `marketIntro`, the snippet and the Leeds tests together.
+- Leeds City Council, "Changes to business rates from 2026" (no page date): the five 2026/27 multipliers with their
+  rateable value bands, transitional relief, the Supporting Small Business scheme.
+- Leeds City Council, "Business rates multipliers: Retail, Hospitality and Leisure (RHL)" (no page date): appointment-only
+  premises "such as gyms or hairdressers" still count as open to the public; online bookings do not disqualify.
+- Leeds City Council, "Relief from business rates": SBRR eligibility, apply online.
+- GOV.UK business rates relief guide, small business rate relief (£12,000 / taper to £15,000; relief on the first
+  property kept for 36 months after taking a second on or after 27 November 2025) and supporting small business
+  relief (2026/27 rise capped at £800 or a percentage, whichever is greater). MTD press release (5 Oct 2026), re-read.
+- Shared, read on 24 November 2026 for Birmingham: TrimCheck chair-rental band (names Leeds), the Barber Board UK
+  big-city fade band, Google Business Profile Help pages. Stripe UK pricing from `stripeFacts.ts`.
+- The walkthrough is set on Harrogate Road in Chapel Allerton; its service (taper fade + beard shape) shows a fictional
+  £26 via `journey.servicePrice`; the calculator keeps the £18 fade. Search volumes not checked (no keyword tool connected).

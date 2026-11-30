@@ -60,6 +60,46 @@ export type CityFaq = {
   answer: readonly string[];
 };
 
+/** A real street drawn on the walk-through map. The drawing is schematic (not to scale). */
+export type CityMapStreet = {
+  /** Real street name, shown as the road label. */
+  name: string;
+  /** SVG path in the 240 × 400 map viewBox, drawn left to right or top to bottom so the label reads upright. */
+  d: string;
+  kind: 'main' | 'side';
+  /** Where the label sits along the path, in % (SVG textPath startOffset). */
+  labelAt: number;
+};
+
+/** Point on the map, in % of its width and height. */
+export type CityMapPoint = { x: number; y: number };
+
+export type CityJourneyMap = {
+  streets: readonly CityMapStreet[];
+  /** Unnamed side roads, for texture only. */
+  minor: readonly string[];
+  /** Unnamed green spaces, for texture only. */
+  green: readonly string[];
+  /** Real railway line (path) and station near the walk-through street, where there is one. */
+  rail?: { d: string; station: string; at: CityMapPoint };
+  shop: CityMapPoint;
+  you: CityMapPoint;
+};
+
+/** The city's own caption for each walk-through step (no shared wording between cities). */
+export type CityJourneyScenes = {
+  search: string;
+  profile: string;
+  book: string;
+  pickup: string;
+};
+
+/** Heritage Grooming demo barbers (src/lib/demo/heritage/data.ts), by site id. */
+export type HeritageBarberSiteId = 'arthur' | 'kit' | 'rafi' | 'owen';
+
+/** File name (no extension) of a product photo in /demo/heritage-grooming/assets/img/featured. */
+export type HeritageProductImage = string;
+
 /** The Google Maps → own website walk-through, set in a real district of the city. */
 export type CityJourney = {
   district: string;
@@ -72,12 +112,26 @@ export type CityJourney = {
   service: string;
   /** Price shown for the walk-through service when it is not the plain skin fade (fictional demo price). Defaults to the calculator price. */
   servicePrice?: number;
+  /** Length of the walk-through service in minutes (fictional demo shop). */
+  serviceMinutes: number;
+  /** "Sat 10:15": short weekday and 24-hour time. */
   slot: string;
+  /** Demo barber the client picks; must work on the slot's weekday. */
+  barber: HeritageBarberSiteId;
+  /** Time on the phone's clock when the search is made (24-hour). */
+  clock: string;
+  /** Closing time shown on the fictional shop's profile that day. */
+  closes: string;
   /** Retail product added for pickup. */
   product: string;
   productPrice: number;
+  productImage: HeritageProductImage;
   /** Other products on the illustrated retail shelf (fictional prices). */
-  shelf: readonly { name: string; price: number }[];
+  shelf: readonly { name: string; price: number; image: HeritageProductImage }[];
+  /** One sentence introducing this city's walk-through. */
+  lead: string;
+  scenes: CityJourneyScenes;
+  map: CityJourneyMap;
 };
 
 export type CityCalculatorDefaults = {
