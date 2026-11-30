@@ -182,29 +182,54 @@ export const LEEDS_CITY_PAGE: CityPage = {
     shopDomain: 'heritagegrooming.co.uk',
     service: 'Taper fade + beard shape',
     servicePrice: 26,
-    slot: 'Sat 10:15',
+    serviceMinutes: 50,
+    slot: 'Sat 09:30',
+    barber: 'arthur',
+    clock: '08:47',
+    closes: '17:00',
     product: 'Styling clay',
     productPrice: 12,
+    productImage: 'blackthorn-styling-cream',
     shelf: [
-      { name: 'Beard balm', price: 13 },
-      { name: 'Texture powder', price: 10 },
+      { name: 'Beard balm', price: 13, image: 'ashgrove-beard-balm' },
+      { name: 'Texture powder', price: 10, image: 'hollowmere-texture-powder' },
     ],
+    lead: 'One Saturday-morning booking in Chapel Allerton, from a search on Harrogate Road to a deposit taken on the shop’s own site.',
+    scenes: {
+      search:
+        'A quarter to nine on Saturday: someone with a wedding that afternoon, still in a café on Harrogate Road, searches “barbers open now”.',
+      profile:
+        'They want to know two things, whether you are open and how to book, and your profile answers both with a link to your own booking page.',
+      book: 'Arthur has 09:30 free, so they take the taper fade with a beard shape and leave the deposit before their coffee is finished.',
+      pickup: 'A tub of styling clay is added for collection, so the wedding hair holds until the speeches.',
+    },
+    map: {
+      streets: [
+        { name: 'Harrogate Road', d: 'M150 -10 C146 90 136 180 124 260 S108 360 104 410', kind: 'main', labelAt: 62 },
+        { name: 'Town Street', d: 'M-10 96 C50 108 100 124 143 136', kind: 'side', labelAt: 20 },
+        { name: 'Stainbeck Lane', d: 'M-10 262 C40 254 90 244 130 230', kind: 'side', labelAt: 16 },
+      ],
+      minor: ['M143 136 C180 128 210 122 250 118', 'M128 238 C170 246 210 252 250 256', 'M60 -10 C62 100 66 200 70 410', 'M200 -10 C204 120 206 260 208 410'],
+      green: ['M8 300 C30 290 60 292 74 300 L76 380 L4 380 Z'],
+      shop: { x: 57, y: 45 },
+      you: { x: 72, y: 60 },
+    },
   },
   faqs: [
-    {
-      id: 'switch',
-      question: 'My Leeds barbershop is on Booksy or Fresha. How do I move clients to my own booking site?',
-      answer: [
-        'Do it in stages. Leave your listing running while your site is built, then change the booking button on your Google Business Profile, Instagram and WhatsApp Business on the same day, and tell people at the chair for the next few weeks.',
-        'You can export a client list from Fresha yourself; on Booksy, you ask Booksy Support for it. We can help move eligible information exported from your current provider. Some history may not transfer. In a student area, aim to switch over the summer, so the new link is the one returning students find in September.',
-      ],
-    },
     {
       id: 'deposits',
       question: 'Do deposits make sense for a Leeds barbershop with student clients?',
       answer: [
         `They help most with first-time bookings, which is where students who forget or double-book tend to go missing. Full KERSIVO applies one payment setting to every online booking in the shop: Pay at shop, a £${KERSIVO_BOOKING_DEPOSIT_GBP} deposit (never more than the service price), or full payment online. It cannot be switched on only for students or only for weekends.`,
         `On the £${MIDDLE_FADE} middle Leeds fade, a £${KERSIVO_BOOKING_DEPOSIT_GBP} deposit is more than a quarter of the price, enough that most people turn up or cancel properly; if they do neither, you keep it. Deposits and online payments need your own Stripe account connected. ${STRIPE_FEES_NOTE}`,
+      ],
+    },
+    {
+      id: 'switch',
+      question: 'My Leeds barbershop is on Booksy or Fresha. How do I move clients to my own booking site?',
+      answer: [
+        'Do it in stages. Leave your listing running while your site is built, then change the booking button on your Google Business Profile, Instagram and WhatsApp Business on the same day, and tell people at the chair for the next few weeks.',
+        'You can export a client list from Fresha yourself; on Booksy, you ask Booksy Support for it. We can help move eligible information exported from your current provider. Some history may not transfer. In a student area, aim to switch over the summer, so the new link is the one returning students find in September.',
       ],
     },
     {
@@ -216,19 +241,19 @@ export const LEEDS_CITY_PAGE: CityPage = {
       ],
     },
     {
-      id: 'costs',
-      question: 'What do the 2026/27 business rates and Making Tax Digital changes mean for my Leeds shop?',
-      answer: [
-        'Leeds City Council multiplies your rateable value by the right multiplier, then takes off any reliefs. A barbershop that counts as retail, hospitality or leisure and is below £51,000 rateable value uses 38.2p; a small property that does not qualify uses 43.2p. On one shop at £12,000 or less, small business rate relief takes the bill to nothing.',
-        'For income tax, sole traders above £30,000 join Making Tax Digital on 6 April 2027. This is general information, not advice; Leeds City Council can confirm your rates and HMRC or an accountant your tax.',
-      ],
-    },
-    {
       id: 'price',
       question: 'What does KERSIVO cost a Leeds barbershop next to marketplace fees?',
       answer: [
         `Full KERSIVO is £${SAAS_MONTHLY_GBP}/month per location, the same whether you have one chair in Horsforth or five off Briggate, with no setup fee and no VAT added. That covers the website on your own domain, online booking with optional deposits, the retail pickup shelf and booking reminders.`,
         `There is 0% KERSIVO commission on bookings or on products sold for pickup. ${STRIPE_FEES_NOTE} On an £${MIDDLE_FADE} fade, Fresha’s new-client fee comes to £${freshaFeeAtMiddle} each, and the calculator on this page shows how many of those add up to £${SAAS_MONTHLY_GBP}. KERSIVO Starter, at £0/month for up to 4 barbers, covers online booking on its own if that is all you need today.`,
+      ],
+    },
+    {
+      id: 'costs',
+      question: 'What do the 2026/27 business rates and Making Tax Digital changes mean for my Leeds shop?',
+      answer: [
+        'Leeds City Council multiplies your rateable value by the right multiplier, then takes off any reliefs. A barbershop that counts as retail, hospitality or leisure and is below £51,000 rateable value uses 38.2p; a small property that does not qualify uses 43.2p. On one shop at £12,000 or less, small business rate relief takes the bill to nothing.',
+        'For income tax, sole traders above £30,000 join Making Tax Digital on 6 April 2027. This is general information, not advice; Leeds City Council can confirm your rates and HMRC or an accountant your tax.',
       ],
     },
   ],

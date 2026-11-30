@@ -37,6 +37,13 @@ way to publish a city by name alone, so we never end up with thin, name-swapped 
      we would configure. No footfall numbers, rankings, counts or invented local stats.
    - Journey: a real district and street (no house numbers); the shop is the fictional Heritage Grooming
      demo, labelled as fictional on the page. Never use a name that could be a real local shop.
+     The "Maps to booked" section draws everything from the city's journey, so each city writes its own:
+     `lead` and the four `scenes` (no sentence shared with another city), a slot, phone `clock` and
+     closing time, a demo `barber` who works that weekday, product photos from the Heritage demo, and a
+     schematic `map` (240 × 400 viewBox) with the real streets around the walk-through spot, each path
+     drawn left to right or top to bottom so its label reads upright. Only name streets (and a station)
+     you have checked; side roads and green spaces stay unnamed. `src/lib/cityPages/journey.test.ts`
+     checks the barber's shift, the clock, the photos and the map points.
    - FAQ: 4–5 questions that name the city. Deposits: the payment mode is per shop
      (`ShopSettings.bookingPaymentMode`), not per slot; say so.
 2. **Check every claim against the house rules** (`CLAUDE.md`, `src/lib/pricing/claimsPolicy.ts`):

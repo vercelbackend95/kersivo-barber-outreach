@@ -617,6 +617,8 @@ describe('city pages are written separately, not name-swapped', () => {
       ...city.areas.flatMap((area) => [area.pattern, ...area.setup]),
       ...city.costs.flatMap((cost) => cost.body),
       ...city.faqs.flatMap((faq) => [faq.question, ...faq.answer]),
+      city.journey.lead,
+      ...Object.values(city.journey.scenes),
     ]
       .flatMap(splitSentences)
       .filter((sentence) => sentence.length > 25 && !SHARED.has(sentence));
@@ -630,6 +632,17 @@ describe('city pages are written separately, not name-swapped', () => {
         expect(shared, `${cities[a].name} / ${cities[b].name}`).toEqual([]);
       }
     }
+  });
+
+  it('gives every city its own walk-through: district, street, query and slot, map streets and scene captions', () => {
+    const keys = PUBLISHED_CITY_PAGES.map((city) => `${city.journey.district}|${city.journey.near}|${city.journey.slot}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    const slots = PUBLISHED_CITY_PAGES.map((city) => city.journey.slot);
+    expect(new Set(slots).size, 'no two cities book the same day and time').toBe(slots.length);
+    const streets = PUBLISHED_CITY_PAGES.flatMap((city) => city.journey.map.streets.map((street) => street.name));
+    expect(new Set(streets).size, 'no street appears on two cities’ maps').toBe(streets.length);
+    const clocks = PUBLISHED_CITY_PAGES.map((city) => city.journey.clock);
+    expect(new Set(clocks).size).toBe(clocks.length);
   });
 
   it('gives every city its own calculator default, walkthrough district and price source', () => {

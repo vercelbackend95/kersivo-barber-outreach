@@ -1,12 +1,25 @@
 ---
 /**
- * "From a Maps search to a booking on your own domain": four steps as an accessible tab list driving a
- * phone mock-up, plus the directory route for contrast. The shop is fictional and labelled as such.
- * Google facts (ranking factors, owner-added booking links) come from Google's own help pages.
+ * "Maps to booked": one booking followed through four steps (tabs) driving a phone mock-up, plus the
+ * directory route priced on the same service for contrast.
+ *
+ * Everything inside the phone is this city's own: a schematic map with the real streets around the
+ * walk-through spot, the query and phone clock, the demo barber and slot, and the products on the shelf.
+ * The step captions are written per city (`journey.scenes`). The shop (Heritage Grooming), its barbers and
+ * prices are fictional and labelled as such; Google facts (ranking factors, owner-added booking links) come
+ * from Google's own help pages and marketplace fees from the verified *Facts.ts modules.
  */
-import { KERSIVO_BOOKING_DEPOSIT_GBP } from '@/lib/seo/defaults';
-import { describeNewClientFees, formatCityGbp } from '@/lib/cityPages/marketplaceMath';
+import { KERSIVO_BOOKING_DEPOSIT_GBP, SAAS_MONTHLY_GBP } from '@/lib/seo/defaults';
+import { calculateCityScenario, formatCityGbp } from '@/lib/cityPages/marketplaceMath';
+import { HERITAGE_ASSET_BASE, HERITAGE_BARBERS } from '@/lib/demo/heritage/data';
+import { STRIPE_FEES_NOTE } from '@/lib/pricing/claimsPolicy';
 import type { CityPage } from '@/lib/seo/cityPages';
+import {
+  bookingDayStrip,
+  bookingTimes,
+  journeyBarbers,
+  parseJourneySlot,
+} from '@/lib/cityPages/journey';
 
 interface Props {
   city: CityPage;
@@ -14,39 +27,78 @@ interface Props {
 
 const { city } = Astro.props;
 const j = city.journey;
-const price = formatCityGbp(j.servicePrice ?? city.calculator.price);
+const priceValue = j.servicePrice ?? city.calculator.price;
+const price = formatCityGbp(priceValue);
+const deposit = Math.min(KERSIVO_BOOKING_DEPOSIT_GBP, priceValue);
+const slot = parseJourneySlot(j.slot);
+const barbers = journeyBarbers(HERITAGE_BARBERS, j.barber, slot.weekday);
+const chosen = barbers.find((barber) => barber.siteId === j.barber)!;
+const days = bookingDayStrip(slot.weekday);
+const times = bookingTimes(slot.time);
+/** Work photos from the Heritage Grooming demo: the chosen barber's two, plus one from the shop. */
+const BARBER_PHOTOS: Record<string, readonly string[]> = {
+  arthur: ['work-arthur-mirror', 'work-arthur-fade'],
+  kit: ['work-kit-clipper-comb', 'work-kit-scissors'],
+  rafi: ['work-rafi-beard', 'work-rafi-neckline'],
+  owen: ['work-owen-blowdry', 'work-owen-razor'],
+};
+const photos = [...(BARBER_PHOTOS[j.barber] ?? []), j.barber === 'kit' ? 'work-topknot' : 'work-lineup-mirror'];
+const productSrc = (image: string) => `${HERITAGE_ASSET_BASE}/featured/${image}.webp`;
+const products = [{ name: j.product, price: j.productPrice, image: j.productImage, added: true }, ...j.shelf.map((item) => ({ ...item, added: false }))];
+const directory = calculateCityScenario({
+  price: priceValue,
+  barbers: 1,
+  marketplaceClientsPerWeek: 1,
+  noShowsPerWeek: 0,
+  paymentMode: 'deposit',
+}).competitors;
 const steps = [
   {
     id: 'search',
     title: 'Search',
-    body: `Someone on ${j.near} in ${j.district} types “${j.query}”. Google picks the local results mainly on relevance, distance and prominence; nobody can pay to rank higher.`,
+    scene: j.scenes.search,
+    rule: 'Google ranks local results on relevance, distance and prominence; nobody can pay to rank higher.',
+    note: `Near ${j.near} first`,
   },
   {
     id: 'profile',
     title: 'Profile',
-    body: `Your Business Profile links to ${j.shopDomain} as your website and as your booking link, so the tap goes to your shop, not to a directory page of shops nearby.`,
+    scene: j.scenes.profile,
+    rule: `Website and booking link both point at ${j.shopDomain}, which you add to your Business Profile yourself.`,
+    note: 'Your domain, not a directory',
   },
   {
     id: 'book',
     title: 'Book',
-    body: `${j.service}, ${j.slot}, with the barber they asked for. A £${KERSIVO_BOOKING_DEPOSIT_GBP} deposit is taken by card; the rest is paid in the shop.`,
+    scene: j.scenes.book,
+    rule: `A £${KERSIVO_BOOKING_DEPOSIT_GBP} deposit is taken by card into your Stripe account; the rest is paid in the shop.`,
+    note: `£${KERSIVO_BOOKING_DEPOSIT_GBP} deposit to your Stripe`,
   },
   {
     id: 'pickup',
     title: 'Pick up',
-    body: `They add ${j.product.toLowerCase()} to collect at the appointment. Pomade, clay and beard oil sell from your own website, with 0% KERSIVO commission (Stripe fees apply).`,
+    scene: j.scenes.pickup,
+    rule: 'Products sell from your own site with 0% KERSIVO commission (Stripe fees apply).',
+    note: '0% KERSIVO commission',
   },
 ];
+const lock =
+  '<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.6" /><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor" /></svg>';
+const mapId = `cw-map-${city.slug}`;
 ---
 
 <section class="cw-section cw-route" aria-labelledby="cw-route-title">
   <div class="cw-shell">
-    <div class="cw-route__grid" data-cw-route>
+    <div class="cw-route__intro">
       <div class="cw-head">
-        <p class="cw-eyebrow"><span class="cw-dot" aria-hidden="true"></span>Maps to booked</p>
+        <p class="cw-eyebrow"><span class="cw-dot" aria-hidden="true"></span>Maps to booked · {j.district}</p>
         <h2 id="cw-route-title" class="cw-h2">From a Maps search in {j.district} to a booking on your domain</h2>
       </div>
-      <div class="cw-route__steps" role="tablist" aria-label="Steps from search to booking" aria-orientation="vertical">
+      <p class="cw-lead cw-route__lead">{j.lead}</p>
+    </div>
+
+    <div class="cw-route__stage" data-cw-route data-cw-step="search">
+      <div class="cw-route__steps" role="tablist" aria-label={`Steps of the ${j.district} booking`} aria-orientation="vertical">
         {steps.map((step, index) => (
           <button
             type="button"
@@ -61,87 +113,205 @@ const steps = [
             <span class="cw-step__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <span class="cw-step__text">
               <span class="cw-step__title">{step.title}</span>
-              <span class="cw-step__body">{step.body}</span>
+              <span class="cw-step__body">{step.scene}</span>
+              <span class="cw-step__rule">{step.rule}</span>
             </span>
           </button>
         ))}
       </div>
 
-      <div class="cw-phone" aria-label={`Illustration of ${j.shopName}, a fictional ${j.district} shop`} role="group">
-        <div class="cw-phone__frame">
-          <div class="cw-phone__screen">
-            <div class="cw-screen" id="cw-screen-search" role="tabpanel" aria-labelledby="cw-tab-search" data-cw-panel="search">
-              <div class="cw-ui-search"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10.2 10.2 13.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>{j.query}</div>
-              <div class="cw-ui-map" aria-hidden="true">
-                <svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice">
-                  <path d="M-10 40 L270 20 M-10 95 L270 120 M60 -10 L90 160 M170 -10 L150 160 M-10 140 L120 60 L270 70" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7" />
-                  <path d="M-10 40 L270 20 M-10 95 L270 120 M60 -10 L90 160 M170 -10 L150 160" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1" />
-                </svg>
-                <span class="cw-pin cw-pin--you" style="--x:52%;--y:52%"></span>
-                <span class="cw-pin" style="--x:28%;--y:30%"></span>
-                <span class="cw-pin" style="--x:74%;--y:70%"></span>
-                <span class="cw-pin cw-pin--here" style="--x:63%;--y:38%"></span>
+      <div class="cw-route__device">
+        <ul class="cw-route__notes" aria-hidden="true">
+          {steps.map((step, index) => (
+            <li class="cw-note" data-cw-note={step.id}>
+              <span class="cw-note__num">{String(index + 1).padStart(2, '0')}</span>
+              {step.note}
+            </li>
+          ))}
+        </ul>
+
+        <div class="cw-phone" role="group" aria-label={`Illustration of ${j.shopName}, a fictional ${j.district} shop, on a phone`}>
+          <div class="cw-phone__frame">
+            <div class="cw-phone__screen">
+              <div class="cw-phone__status" aria-hidden="true">
+                <span>{j.clock}</span>
+                <span class="cw-phone__island"></span>
+                <span class="cw-phone__icons">
+                  <svg viewBox="0 0 18 12" width="16" height="11"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+                  <svg viewBox="0 0 26 12" width="22" height="11"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5" /><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" /><rect x="23.5" y="4" width="2" height="4" rx="1" opacity=".5" /></svg>
+                </span>
               </div>
-              <ul class="cw-ui-results" role="list">
-                <li class="is-yours"><b>{j.shopName}</b><span>Barber shop · {j.near}</span></li>
-                <li><b>Barber shop</b><span>{j.district}</span></li>
-                <li><b>Barber shop</b><span>{j.district}</span></li>
-              </ul>
-            </div>
 
-            <div class="cw-screen" id="cw-screen-profile" role="tabpanel" aria-labelledby="cw-tab-profile" data-cw-panel="profile" hidden>
-              <div class="cw-ui-photo" aria-hidden="true"></div>
-              <p class="cw-ui-name">{j.shopName}</p>
-              <p class="cw-ui-sub">Barber shop · {j.near}, {j.district}</p>
-              <ul class="cw-ui-links" role="list">
-                <li><span>Website</span><b>{j.shopDomain}</b></li>
-                <li><span>Booking</span><b>{j.shopDomain}/book</b></li>
-              </ul>
-            </div>
-
-            <div class="cw-screen" id="cw-screen-book" role="tabpanel" aria-labelledby="cw-tab-book" data-cw-panel="book" hidden>
-              <p class="cw-ui-url"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.5" /><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor" /></svg>{j.shopDomain}/book</p>
-              <ul class="cw-ui-rows" role="list">
-                <li><span>Service</span><b>{j.service} · {price}</b></li>
-                <li><span>Barber</span><b>First available</b></li>
-                <li><span>Time</span><b>{j.slot}</b></li>
-                <li class="is-pay"><span>Pay now</span><b>£{KERSIVO_BOOKING_DEPOSIT_GBP} deposit</b></li>
-              </ul>
-              <span class="cw-ui-btn">Confirm booking</span>
-            </div>
-
-            <div class="cw-screen" id="cw-screen-pickup" role="tabpanel" aria-labelledby="cw-tab-pickup" data-cw-panel="pickup" hidden>
-              <p class="cw-ui-url"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.5" /><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor" /></svg>{j.shopDomain}/shop</p>
-              <p class="cw-ui-shelf">Pick up at your appointment</p>
-              <div class="cw-ui-product is-added">
-                <span class="cw-ui-tin" aria-hidden="true"></span>
-                <span><b>{j.product}</b><small>Added to your visit</small></span>
-                <b>{formatCityGbp(j.productPrice)}</b>
-              </div>
-              {j.shelf.map((item, index) => (
-                <div class="cw-ui-product">
-                  <span class:list={['cw-ui-tin', index === 1 && 'cw-ui-tin--bottle']} aria-hidden="true"></span>
-                  <span><b>{item.name}</b><small>Add to your visit</small></span>
-                  <b>{formatCityGbp(item.price)}</b>
+              <!-- 01 Search: the city's own streets around the walk-through spot (schematic, not to scale) -->
+              <div class="cw-screen cw-screen--maps" id="cw-screen-search" role="tabpanel" aria-labelledby="cw-tab-search" data-cw-panel="search">
+                <div class="cw-maps" aria-hidden="true">
+                  <svg class="cw-maps__svg" viewBox="0 0 240 400" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                      {j.map.streets.map((street, index) => <path id={`${mapId}-s${index}`} d={street.d} />)}
+                    </defs>
+                    <rect width="240" height="400" class="cw-maps__ground" />
+                    {j.map.green.map((d) => <path d={d} class="cw-maps__green" />)}
+                    {j.map.minor.map((d) => <path d={d} class="cw-maps__minor" />)}
+                    {j.map.rail && <path d={j.map.rail.d} class="cw-maps__rail" />}
+                    {j.map.streets.map((street) => <path d={street.d} class:list={['cw-maps__casing', `is-${street.kind}`]} />)}
+                    {j.map.streets.map((street) => <path d={street.d} class:list={['cw-maps__road', `is-${street.kind}`]} />)}
+                    {j.map.streets.map((street, index) => (
+                      <text class:list={['cw-maps__label', `is-${street.kind}`]} dy="3">
+                        <textPath href={`#${mapId}-s${index}`} startOffset={`${street.labelAt}%`}>{street.name}</textPath>
+                      </text>
+                    ))}
+                  </svg>
+                  {j.map.rail && (
+                    <span class="cw-maps__station" style={`--x:${j.map.rail.at.x}%;--y:${j.map.rail.at.y}%`}>
+                      <span class="cw-maps__station-dot"></span>{j.map.rail.station}
+                    </span>
+                  )}
+                  <span class="cw-maps__pin cw-maps__pin--other" style="--x:22%;--y:34%"></span>
+                  <span class="cw-maps__pin cw-maps__pin--other" style="--x:82%;--y:78%"></span>
+                  <span class="cw-maps__you" style={`--x:${j.map.you.x}%;--y:${j.map.you.y}%`}></span>
+                  <span class="cw-maps__pin cw-maps__pin--shop" style={`--x:${j.map.shop.x}%;--y:${j.map.shop.y}%`}></span>
+                  <span class="cw-maps__tag" style={`--x:${j.map.shop.x}%;--y:${j.map.shop.y}%`}>{j.shopName}</span>
                 </div>
-              ))}
-              <div class="cw-ui-done">
-                <span class="cw-ui-tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-                <span><b>Booked: {j.slot}</b><small>{j.service} + {j.product.toLowerCase()} to collect</small></span>
+                <div class="cw-maps__bar" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="13" height="13"><circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10.2 10.2 13.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+                  <span>{j.query}</span>
+                </div>
+                <div class="cw-sheet">
+                  <span class="cw-sheet__grip" aria-hidden="true"></span>
+                  <p class="cw-sheet__name">{j.shopName}</p>
+                  <p class="cw-sheet__meta">Barber shop · {j.near}</p>
+                  <p class="cw-sheet__open"><b>Open</b> · Closes {j.closes}</p>
+                  <div class="cw-sheet__actions" aria-hidden="true">
+                    <span>Directions</span>
+                    <span>Website</span>
+                    <span class="is-primary">Book online</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 02 Profile -->
+              <div class="cw-screen cw-screen--profile" id="cw-screen-profile" role="tabpanel" aria-labelledby="cw-tab-profile" data-cw-panel="profile" hidden>
+                <div class="cw-profile__cover" aria-hidden="true">
+                  <img src={`${HERITAGE_ASSET_BASE}/chairs-960.webp`} alt="" width="960" height="640" loading="lazy" decoding="async" />
+                </div>
+                <div class="cw-profile__card">
+                  <p class="cw-profile__name">{j.shopName}</p>
+                  <p class="cw-profile__meta">Barber shop in {j.district}</p>
+                  <div class="cw-profile__actions" aria-hidden="true">
+                    <span><i class="cw-ico cw-ico--dir"></i>Directions</span>
+                    <span><i class="cw-ico cw-ico--call"></i>Call</span>
+                    <span><i class="cw-ico cw-ico--web"></i>Website</span>
+                    <span class="is-primary"><i class="cw-ico cw-ico--cal"></i>Book</span>
+                  </div>
+                  <ul class="cw-profile__rows" role="list">
+                    <li><i class="cw-ico cw-ico--pin" aria-hidden="true"></i><span>{j.near}, {j.district}</span></li>
+                    <li><i class="cw-ico cw-ico--clock" aria-hidden="true"></i><span><b>Open</b> · Closes {j.closes}</span></li>
+                    <li><i class="cw-ico cw-ico--web" aria-hidden="true"></i><span>{j.shopDomain}</span></li>
+                    <li class="is-link"><i class="cw-ico cw-ico--cal" aria-hidden="true"></i><span>{j.shopDomain}/book</span><span class="cw-tap" aria-hidden="true"></span></li>
+                  </ul>
+                  <p class="cw-book__label">Photos</p>
+                  <ul class="cw-profile__photos" role="list">
+                    {photos.map((photo) => (
+                      <li><img src={`${HERITAGE_ASSET_BASE}/${photo}-500.webp`} alt="" width="500" height="500" loading="lazy" decoding="async" /></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <!-- 03 Book -->
+              <div class="cw-screen cw-screen--book" id="cw-screen-book" role="tabpanel" aria-labelledby="cw-tab-book" data-cw-panel="book" hidden>
+                <p class="cw-ui-url"><Fragment set:html={lock} />{j.shopDomain}/book</p>
+                <div class="cw-book__brand">
+                  <img src={`${HERITAGE_ASSET_BASE}/seal-64.webp`} alt="" width="64" height="64" loading="lazy" decoding="async" />
+                  <span><b>{j.shopName}</b><small>{j.near}, {j.district}</small></span>
+                </div>
+                <div class="cw-book__service">
+                  <span><b>{j.service}</b><small>{j.serviceMinutes} min</small></span>
+                  <b>{price}</b>
+                </div>
+                <p class="cw-book__label">Barber</p>
+                <ul class="cw-book__barbers" role="list">
+                  {barbers.map((barber) => (
+                    <li class:list={[barber.siteId === j.barber && 'is-on']}>
+                      <img src={barber.avatarSrc} alt="" width="500" height="500" loading="lazy" decoding="async" />
+                      <span>{barber.first}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p class="cw-book__who">{chosen.first} · {chosen.role}</p>
+                <p class="cw-book__label">{slot.dayName}</p>
+                <ul class="cw-book__days" role="list">
+                  {days.map((day) => <li class:list={[day.selected && 'is-on', day.closed && 'is-closed']}>{day.short}</li>)}
+                </ul>
+                <ul class="cw-book__times" role="list">
+                  {times.map((time) => <li class:list={[time.selected && 'is-on', time.taken && 'is-taken']}>{time.label}</li>)}
+                </ul>
+                <div class="cw-book__pay">
+                  <span>Deposit now</span><b>{formatCityGbp(deposit)}</b>
+                  <span>At the shop</span><b>{formatCityGbp(priceValue - deposit)}</b>
+                </div>
+                <p class="cw-book__small">The deposit is kept if the booking is missed.</p>
+                <span class="cw-ui-btn">Confirm with {chosen.first}</span>
+              </div>
+
+              <!-- 04 Pick up -->
+              <div class="cw-screen cw-screen--pickup" id="cw-screen-pickup" role="tabpanel" aria-labelledby="cw-tab-pickup" data-cw-panel="pickup" hidden>
+                <p class="cw-ui-url"><Fragment set:html={lock} />{j.shopDomain}/shop</p>
+                <p class="cw-book__label">Add to your visit</p>
+                <ul class="cw-shelf" role="list">
+                  {products.map((item) => (
+                    <li class:list={['cw-shelf__item', item.added && 'is-added']}>
+                      <span class="cw-shelf__img"><img src={productSrc(item.image)} alt="" width="1195" height="1600" loading="lazy" decoding="async" /></span>
+                      <b>{item.name}</b>
+                      <span class="cw-shelf__row"><small>{formatCityGbp(item.price)}</small><span class="cw-shelf__btn">{item.added ? 'Added' : 'Add'}</span></span>
+                    </li>
+                  ))}
+                </ul>
+                <ul class="cw-visit" role="list">
+                  <li><span>{j.service}</span><b>{price}</b></li>
+                  <li><span>{j.product}, to collect</span><b>{formatCityGbp(j.productPrice)}</b></li>
+                  <li class="is-paid"><span>Deposit paid</span><b>{formatCityGbp(deposit)}</b></li>
+                  <li class="is-where"><i class="cw-ico cw-ico--pin" aria-hidden="true"></i><span>Collect at {j.shopName}, {j.near}</span></li>
+                </ul>
+                <div class="cw-ticket">
+                  <span class="cw-ticket__tick" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                  <span class="cw-ticket__text">
+                    <b>Booked · {j.slot}</b>
+                    <small>{j.service} with {chosen.first}</small>
+                    <small>{j.product} to collect at the shop</small>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
+        <div class="cw-route__captions" aria-hidden="true">
+          {steps.map((step) => (
+            <p data-cw-caption={step.id}><span>{step.scene}</span><small>{step.rule}</small></p>
+          ))}
+        </div>
       </div>
-
-      <aside class="cw-card cw-route__detour" aria-labelledby="cw-detour-title">
-        <h3 id="cw-detour-title" class="cw-card__title">The directory route</h3>
-        <p>
-          A marketplace listing sends the same client to a page of shops near them. When they book you
-          as a new client there, the first visit can carry a fee: {describeNewClientFees()}, all ex VAT.
-        </p>
-        <p class="cw-route__note">{j.shopName} is a fictional {j.district} shop used to show the steps.</p>
-      </aside>
     </div>
+
+    <div class="cw-route__compare">
+      <article class="cw-card cw-compare cw-compare--own">
+        <span class="cw-card__edge" aria-hidden="true"></span>
+        <p class="cw-compare__kicker">This booking, on your own link</p>
+        <p class="cw-compare__figure">0% <small>KERSIVO commission, Stripe fees apply</small></p>
+        <p class="cw-compare__body">
+          The {j.service.toLowerCase()} at {price} is booked on {j.shopDomain}. You pay £{SAAS_MONTHLY_GBP}/month flat for the site and booking; {STRIPE_FEES_NOTE.charAt(0).toLowerCase() + STRIPE_FEES_NOTE.slice(1)}
+        </p>
+      </article>
+      <article class="cw-card cw-compare cw-compare--dir">
+        <p class="cw-compare__kicker">The same {price} booking as a new marketplace client</p>
+        <ul class="cw-compare__fees" role="list">
+          {directory.map((line) => (
+            <li><span>{line.label}</span><b>{formatCityGbp(line.feePerNewClient)}</b></li>
+          ))}
+        </ul>
+        <p class="cw-compare__body">One-time new-client fees on the first visit, ex VAT, from each provider’s published UK pricing.</p>
+      </article>
+    </div>
+    <p class="cw-route__note">{j.shopName} is a fictional {j.district} shop used to show the steps; its barbers and prices are illustrations, and the map is a sketch of the real streets, not to scale.</p>
   </div>
 </section>

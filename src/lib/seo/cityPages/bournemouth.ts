@@ -153,13 +153,37 @@ export const BOURNEMOUTH_CITY_PAGE: CityPage = {
     shopName: 'Heritage Grooming',
     shopDomain: 'heritagegrooming.co.uk',
     service: 'Skin fade',
+    serviceMinutes: 45,
     slot: 'Thu 17:30',
+    barber: 'kit',
+    clock: '12:41',
+    closes: '19:30',
     product: 'Texture clay',
     productPrice: 13,
+    productImage: 'kestrel-matte-clay',
     shelf: [
-      { name: 'Fibre pomade', price: 12 },
-      { name: 'Beard oil', price: 14 },
+      { name: 'Fibre pomade', price: 12, image: 'corvid-fibre-paste' },
+      { name: 'Beard oil', price: 14, image: 'barrow-beard-oil' },
     ],
+    lead: 'A Thursday booking in Winton, traced from the search bar to a chair held after lectures and a pot of clay waiting at the counter.',
+    scenes: {
+      search: 'Thursday lunchtime, a student walking along Wimborne Road between lectures searches “barber near me” from Winton.',
+      profile:
+        'Your profile’s Book button opens your own .co.uk, so the times they see are the free slots in your diary, not a directory’s guess.',
+      book: 'Kit has 17:30 after lectures finish, so the skin fade goes in his column and the deposit is paid by card.',
+      pickup: 'They add a pot of texture clay to collect at the appointment instead of buying one in town on the way home.',
+    },
+    map: {
+      streets: [
+        { name: 'Wimborne Road', d: 'M20 -10 C70 100 150 250 230 410', kind: 'main', labelAt: 58 },
+        { name: 'Talbot Road', d: 'M-10 220 C30 196 64 168 95 142', kind: 'side', labelAt: 18 },
+        { name: 'Alma Road', d: 'M118 190 C160 184 200 182 250 180', kind: 'side', labelAt: 50 },
+      ],
+      minor: ['M-10 330 C60 324 120 318 190 314', 'M200 -10 C198 100 194 200 190 314', 'M60 -10 C64 40 70 80 76 110'],
+      green: ['M10 262 C30 252 60 254 72 264 L70 330 L8 330 Z'],
+      shop: { x: 58, y: 58 },
+      you: { x: 40, y: 74 },
+    },
   },
   faqs: [
     {
