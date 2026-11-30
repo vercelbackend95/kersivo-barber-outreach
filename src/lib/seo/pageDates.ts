@@ -50,7 +50,7 @@ import { VAGARO_ALTERNATIVE_LAST_UPDATED_ISO, VAGARO_ALTERNATIVE_PAGE_PATH } fro
 /**
  * Seeded from `git log -1 --format=%cs -- <page source>` on 28 October 2026, then updated by hand
  * when a page was rebuilt: /barbershop-websites on 13 Nov 2026 (city guide cards added 24 Nov 2026, city
- * guide links in the check-up 26 Nov 2026, Leeds card 30 Nov 2026), /barbershop-website-design on 14 Nov 2026, 25 Nov 2026 and
+ * guide links in the check-up 26 Nov 2026, Leeds and Bristol cards 30 Nov 2026), /barbershop-website-design on 14 Nov 2026, 25 Nov 2026 and
  * 26 Nov 2026 (free-preview title and description, local guides under the FAQ; audit P2).
  */
 export const BARBERSHOP_WEBSITES_LAST_MODIFIED_ISO = '2026-11-30';

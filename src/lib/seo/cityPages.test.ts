@@ -19,6 +19,7 @@ import { LONDON_CITY_PAGE as LONDON } from './cityPages/london';
 import { BOURNEMOUTH_CITY_PAGE as BOURNEMOUTH } from './cityPages/bournemouth';
 import { BIRMINGHAM_CITY_PAGE as BIRMINGHAM } from './cityPages/birmingham';
 import { LEEDS_CITY_PAGE as LEEDS, LEEDS_FADE_SAMPLE } from './cityPages/leeds';
+import { BRISTOL_CITY_PAGE as BRISTOL, BRISTOL_FADE_SAMPLE, BRISTOL_SOUTH_DISTRICTS } from './cityPages/bristol';
 import { STRIPE_FEES_NOTE } from '@/lib/pricing/claimsPolicy';
 import { MARKETING_SITEMAP_ENTRIES } from './marketingSitemap';
 import { CONTENT_CHANGED_ISO, getStaticPageLastModified } from './pageDates';
@@ -598,6 +599,130 @@ describe('Leeds city page', () => {
   it('works the target queries into the H1', () => {
     expect(buildCityPageH1(LEEDS)).toBe('Barbershop website design for Leeds shops');
     expect(LEEDS.targetQueries).toContain('barbershop website design Leeds');
+  });
+});
+
+describe('Bristol city page', () => {
+  it('is published at /barbershop-websites/bristol with its own research date', () => {
+    expect(getCityPage('bristol')).toBe(BRISTOL);
+    expect(getCityPagePath(BRISTOL)).toBe('/barbershop-websites/bristol');
+    expect(BRISTOL.nation).toBe('England');
+    expect(BRISTOL.checkedIso).toBe('2026-11-30');
+  });
+
+  it('leads its snippet on the £25 going rate and what Booksy Boost takes of it', () => {
+    expect(buildCityPageTitle(BRISTOL)).toBe('Barbershop Website Design Bristol: Book Direct, £39/month');
+    expect(buildCityPageDescription(BRISTOL)).toBe(
+      '£25 is Bristol’s commonest fade price, and Booksy Boost takes £7.50 of a new client’s. Own site: £39/month flat. 0% KERSIVO commission (Stripe fees apply).',
+    );
+    const intro = BRISTOL.marketIntro.join(' ');
+    expect(intro).toContain('Booksy Boost would charge £7.50 for a new client it found you');
+    expect(intro).toContain('so six Boost clients in a month cost more than £39');
+  });
+
+  it('derives the price band, middle price, BS1, south-of-the-river and student bands from the listed shop sample', () => {
+    const prices = BRISTOL_FADE_SAMPLE.map((row) => row.price).sort((a, b) => a - b);
+    expect(prices).toHaveLength(27);
+    expect([prices[0], prices[prices.length - 1]]).toEqual([16, 35]);
+    expect(prices[Math.floor(prices.length / 2)]).toBe(BRISTOL.calculator.price);
+    const mostCommon = Math.max(...prices.map((price) => prices.filter((p) => p === price).length));
+    expect(prices.filter((price) => price === 25)).toHaveLength(mostCommon);
+    expect(mostCommon).toBe(8);
+    const band = (rows: typeof BRISTOL_FADE_SAMPLE) => [rows.length, Math.min(...rows.map((r) => r.price)), Math.max(...rows.map((r) => r.price))];
+    expect(band(BRISTOL_FADE_SAMPLE.filter((row) => row.area === 'BS1'))).toEqual([8, 20, 35]);
+    const south = BRISTOL_FADE_SAMPLE.filter((row) => BRISTOL_SOUTH_DISTRICTS.includes(row.area));
+    expect(band(south)).toEqual([6, 16, 28]);
+    expect(south.filter((row) => row.price <= 25)).toHaveLength(4);
+    const students = BRISTOL_FADE_SAMPLE.filter((row) => row.student !== undefined);
+    expect(students).toHaveLength(12);
+    const gaps = students.map((row) => row.price - row.student!);
+    expect([Math.min(...gaps), Math.max(...gaps)]).toEqual([2, 6]);
+    expect(BRISTOL.prices.map((b) => b.value)).toEqual(['£16–£35', '£20–£35', '£16–£28', '12 of 27']);
+  });
+
+  it('says plainly that the chair-rent band is not a Bristol figure', () => {
+    expect(BRISTOL.chairRent[0].detail).toContain('not a Bristol figure');
+    expect(BRISTOL.marketIntro.join(' ')).toContain('no published survey covers Bristol');
+  });
+
+  it('builds Home > Barbershop Websites > Bristol', () => {
+    const crumbs = buildCityBreadcrumbJsonLd(BRISTOL);
+    expect((crumbs.itemListElement as Array<Record<string, unknown>>).map((item) => [item.name, item.item])).toEqual([
+      ['Home', 'https://kersivo.co.uk/'],
+      ['Barbershop Websites', 'https://kersivo.co.uk/barbershop-websites'],
+      ['Bristol', 'https://kersivo.co.uk/barbershop-websites/bristol'],
+    ]);
+  });
+
+  it('has five Bristol questions, price first: price, Google Maps, deposits, switching, rates', () => {
+    const faqs = getCityFaqs(BRISTOL);
+    expect(faqs.map((faq) => faq.id)).toEqual(['price', 'google', 'deposits', 'switch', 'costs']);
+    const questions = faqs.map((faq) => faq.question);
+    for (const question of questions) expect(question).toContain('Bristol');
+    const joined = questions.join(' ');
+    for (const topic of [/Booksy or Fresha/, /deposits/, /Google Maps/, /business rates/, /Making Tax Digital/, /KERSIVO/]) expect(joined).toMatch(topic);
+    const items = buildCityFaqJsonLd(BRISTOL).mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
+    expect(items).toHaveLength(5);
+    items.forEach((item, index) => {
+      expect(item.name).toBe(faqs[index].question);
+      expect(item.acceptedAnswer.text).toBe(faqs[index].answer.join(' '));
+    });
+  });
+
+  it('prices one new client at the £25 Bristol middle skin fade', () => {
+    expect(BRISTOL.calculator.price).toBe(25);
+    const r = calculateCityScenario({ ...BRISTOL.calculator, paymentMode: 'deposit' });
+    const byId = Object.fromEntries(r.competitors.map((c) => [c.id, c]));
+    expect(byId.booksy.feePerNewClient).toBe(7.5);
+    expect(byId.fresha.feePerNewClient).toBe(5);
+    expect(byId.booksy.feesToMatchKersivo).toBe(6);
+    expect(getCityFaqs(BRISTOL).find((faq) => faq.id === 'price')!.answer.join(' ')).toContain('Booksy Boost charges £7.50 on a £25 first visit');
+  });
+
+  it('works out the Stripe fee examples from the verified Stripe facts', () => {
+    const cards = BRISTOL.costs.find((cost) => cost.id === 'cards')!;
+    expect(cards.figure).toBe('28p');
+    const body = cards.body.join(' ');
+    expect(body).toContain('1.5% + 20p');
+    expect(body).toContain('58p when a £25 Bristol fade is paid in full online');
+    expect(body).toContain(STRIPE_FEES_NOTE);
+  });
+
+  it('cites GOV.UK for the 2026/27 multipliers, qualifying use and reliefs, and names Bristol City Council as the billing council', () => {
+    const rates = BRISTOL.costs.find((cost) => cost.id === 'rates')!;
+    expect(rates.sourceIds).toEqual(['govMultipliers', 'hmtRhlGuidance', 'govSbrr', 'govSsb']);
+    const body = rates.body.join(' ');
+    for (const text of ['Bristol City Council', '38.2p', '43.2p', '50.8p', 'hairdressers', '£12,000', '£15,000', '5% of last year’s bill']) expect(body).toContain(text);
+    const mtd = BRISTOL.costs.find((cost) => cost.id === 'mtd')!.body.join(' ');
+    expect(mtd).toMatch(/6 April 2027/);
+    expect(mtd).toMatch(/£30,000/);
+    expect(mtd).toMatch(/£20,000 from April 2028/);
+  });
+
+  it('notes the Class D Clean Air Zone with its GOV.UK source', () => {
+    expect(BRISTOL.sources.map((source) => source.id)).toContain('govCaz');
+    const centre = BRISTOL.areas.find((area) => area.id === 'centre')!;
+    expect(centre.setup.join(' ')).toContain('Class D Clean Air Zone');
+    expect(centre.setup.join(' ')).toContain('Euro 4 petrol or Euro 6 diesel');
+  });
+
+  it('sets the walkthrough on Gloucester Road in Bishopston, by the Arches and Montpelier station', () => {
+    expect(BRISTOL.journey.district).toBe('Bishopston');
+    expect(BRISTOL.journey.near).toBe('Gloucester Road');
+    expect(BRISTOL.journey.map.rail?.station).toBe('Montpelier');
+    expect(BRISTOL.journey.map.streets.map((street) => street.name)).toEqual(['Gloucester Road', 'Cheltenham Road', 'Zetland Road', 'Elton Road']);
+    expect(BRISTOL.areas.map((area) => area.name)).toEqual([
+      'Old City, Broadmead and the Harbourside',
+      'Clifton, Cotham, Redland and Gloucester Road',
+      'Bedminster, Knowle, Brislington and the east',
+    ]);
+    const places = BRISTOL.areas.flatMap((area) => area.places);
+    for (const place of ['Broadmead', 'Wapping Wharf', 'Clifton', 'Gloucester Road', 'North Street', 'Wells Road']) expect(places).toContain(place);
+  });
+
+  it('works the target queries into the H1', () => {
+    expect(buildCityPageH1(BRISTOL)).toBe('Barbershop website design for Bristol shops');
+    expect(BRISTOL.targetQueries).toContain('barbershop website design Bristol');
   });
 });
 

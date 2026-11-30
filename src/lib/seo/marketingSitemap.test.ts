@@ -27,6 +27,7 @@ const EXPECTED_LOCS = [
   'https://kersivo.co.uk/barbershop-websites/london',
   'https://kersivo.co.uk/barbershop-websites/birmingham',
   'https://kersivo.co.uk/barbershop-websites/leeds',
+  'https://kersivo.co.uk/barbershop-websites/bristol',
   'https://kersivo.co.uk/barbershop-websites/bournemouth',
   'https://kersivo.co.uk/barbershop-website-design',
   'https://kersivo.co.uk/barbershop-online-booking',
@@ -105,7 +106,7 @@ describe('marketing sitemap', () => {
     expect(byLoc['https://kersivo.co.uk/']).toBe(HOMEPAGE_LAST_UPDATED_ISO);
     expect(byLoc['https://kersivo.co.uk/pricing']).toBe('2026-11-26'); // rebuilt 14 Nov 2026, migration FAQ 26 Nov
     expect(byLoc['https://kersivo.co.uk/starter']).toBe('2026-11-26'); // reminders FAQ; visible date stays 14 Nov
-    expect(byLoc['https://kersivo.co.uk/barbershop-websites']).toBe('2026-11-30'); // rebuilt 13 Nov, city cards 24 Nov, city links 26 Nov, Leeds card 30 Nov
+    expect(byLoc['https://kersivo.co.uk/barbershop-websites']).toBe('2026-11-30'); // rebuilt 13 Nov, city cards 24 Nov, city links 26 Nov, Leeds and Bristol cards 30 Nov
     expect(byLoc['https://kersivo.co.uk/barbershop-website-design']).toBe('2026-11-26'); // rebuilt 25 Nov, preview snippet and local guides 26 Nov
     expect(byLoc['https://kersivo.co.uk/barbershop-online-booking']).toBe('2026-11-26'); // rebuilt 25 Nov, title 26 Nov
     expect(byLoc['https://kersivo.co.uk/about']).toBe('2026-11-26');
