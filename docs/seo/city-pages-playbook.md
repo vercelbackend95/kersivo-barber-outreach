@@ -2,7 +2,7 @@
 
 Published: London (`src/lib/seo/cityPages/london.ts`), Birmingham (`src/lib/seo/cityPages/birmingham.ts`) and
 Bournemouth (`src/lib/seo/cityPages/bournemouth.ts`), all researched and checked 24 November 2026, and Leeds
-(`src/lib/seo/cityPages/leeds.ts`), checked 30 November 2026.
+(`src/lib/seo/cityPages/leeds.ts`) and Manchester (`src/lib/seo/cityPages/manchester.ts`), checked 30 November 2026.
 This is the workflow for adding the next city. A city ships only with its own research file; there is no
 way to publish a city by name alone, so we never end up with thin, name-swapped pages.
 
@@ -42,7 +42,8 @@ way to publish a city by name alone, so we never end up with thin, name-swapped 
      closing time, a demo `barber` who works that weekday, product photos from the Heritage demo, and a
      schematic `map` (240 × 400 viewBox) with the real streets around the walk-through spot, each path
      drawn left to right or top to bottom so its label reads upright. Only name streets (and a station)
-     you have checked; side roads and green spaces stay unnamed. `src/lib/cityPages/journey.test.ts`
+     you have checked; side roads and green spaces stay unnamed. If the district takes "the" ("the Northern
+     Quarter"), set `journey.districtArticle: 'the'` so the heading reads "in the Northern Quarter". `src/lib/cityPages/journey.test.ts`
      checks the barber's shift, the clock, the photos and the map points.
    - FAQ: 4–5 questions that name the city. Deposits: the payment mode is per shop
      (`ShopSettings.bookingPaymentMode`), not per slot; say so.
@@ -144,3 +145,30 @@ the targeting follows the query pattern, title and H1. Confirm volumes in Search
   big-city fade band, Google Business Profile Help pages. Stripe UK pricing from `stripeFacts.ts`.
 - The walkthrough is set on Harrogate Road in Chapel Allerton; its service (taper fade + beard shape) shows a fictional
   £26 via `journey.servicePrice`; the calculator keeps the £18 fade. Search volumes not checked (no keyword tool connected).
+
+## Manchester sources (checked 30 November 2026)
+
+- Booksy, "Skin Fade in Manchester, England" search (50 results), read directly on booksy.com: the first two pages
+  (40 listings), one stand-alone adult skin fade list price for each of 23 barbershops, listed in `MANCHESTER_FADE_SAMPLE`
+  with postcode district and street. Left out: two training-school listings held at 10p (London School of Barbering,
+  Fountain Street), fades bundled with a beard, back-and-sides-only fades with no full fade (where both are listed, the
+  full fade is used), shops with two or more adult fade prices (by tier or by barber), listings with no skin fade among the
+  services shown, kids', student, NHS and blue-light prices, and a second listing at 148 Burton Road. Result: £14–£32,
+  middle £22 (calculator default, the same as the Barber Board's typical big-city fade); M1–M3 (11 shops) £18–£32, middle
+  £23; M20/M21 (5 shops, Withington, West Didsbury, Chorlton) £14–£24, middle £20; two Oldham Street shops at £18 and £30.
+- TrimCheck chair-rental guide, re-read: regional-city band names Manchester (£90–£150 a week, £20–£35 a day, 60/40), and
+  its Manchester listings page opens once three shops in the city have listed.
+- Rates: national England rules only. GOV.UK "Confirmation of Budget package and the Non-Domestic Rating Multipliers for
+  2026/2027" (26 Nov 2025: the five multipliers, < £51,000 and £500,000 lines); HM Treasury qualifying RHL guidance
+  (updated 30 Mar 2026: hair and beauty salons including hairdressers; appointment-only premises still count); GOV.UK small
+  business rate relief (36 months after a second property on or after 27 Nov 2025, then £2,899 / £20,000 limits) and
+  supporting small business relief (£800 or 5% up to £20,000 RV). MTD press release (5 Oct 2026), re-read.
+- **Open item:** Manchester City Council's own business-rates pages could not be read (www.manchester.gov.uk refused the
+  session's requests), so the page names the council without quoting it. Re-read
+  `https://www.manchester.gov.uk/business-and-investment/business-rates/money-off-your-business-rates` when possible and
+  add it as a source if it says anything Manchester-specific (how to apply for SBRR, RHL wording).
+- The walk-through is set on Oldham Street in the Northern Quarter (Wed 13:00, a 30-minute skin fade at the £22 middle
+  price, Rafi). Oldham Street, Piccadilly and Great Ancoats Street are placed on the schematic map from the addresses and
+  coordinates of the Northern Quarter shops in the same Booksy results (Wikipedia and OpenStreetMap were not reachable).
+- Greater Manchester boundary note (ten boroughs; M postcodes also cover parts of Salford and Trafford) is general
+  knowledge stated without figures. Search volumes not checked (no keyword tool connected).

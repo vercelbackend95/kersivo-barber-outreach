@@ -21,6 +21,7 @@ import { BIRMINGHAM_CITY_PAGE } from './birmingham';
 import { BOURNEMOUTH_CITY_PAGE } from './bournemouth';
 import { LEEDS_CITY_PAGE } from './leeds';
 import { LONDON_CITY_PAGE } from './london';
+import { MANCHESTER_CITY_PAGE } from './manchester';
 import type { CityFaq, CityPage, CitySource } from './types';
 
 export type { CityPage, CityFaq, CitySource } from './types';
@@ -31,6 +32,7 @@ export const CITY_PAGES_BASE_PATH = '/barbershop-websites';
 export const PUBLISHED_CITY_PAGES: readonly CityPage[] = [
   LONDON_CITY_PAGE,
   BIRMINGHAM_CITY_PAGE,
+  MANCHESTER_CITY_PAGE,
   LEEDS_CITY_PAGE,
   BOURNEMOUTH_CITY_PAGE,
 ];
