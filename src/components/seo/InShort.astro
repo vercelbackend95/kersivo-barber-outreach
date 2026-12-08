@@ -4,6 +4,8 @@
  * Plain, always-visible text (no reveal animation) so search and AI tools read it as the page's answer.
  */
 import { buildInShortAnswer } from '@/lib/seo/inShortAnswer';
+import { isFreePreviewFlowEnabled } from '@/lib/freePreview/config';
+import { FREE_PREVIEW_CTA_HREF, FREE_PREVIEW_CTA_LABEL, FREE_PREVIEW_CTA_TRACK } from '@/lib/freePreview/fullPlanCta';
 import '@/styles/components/ks-glass-card.css';
 
 interface Props {
@@ -13,6 +15,12 @@ interface Props {
 
 const { competitor } = Astro.props;
 const answer = buildInShortAnswer(competitor);
+/**
+ * In-body free preview step right after the answer (SEO & GEO plan, Dec 2026, item 6), so visitors who
+ * arrive from search or an AI answer meet the primary CTA without scrolling to the closing block.
+ */
+const freePreview = isFreePreviewFlowEnabled();
+const trackPlacement = `${competitor ? competitor.toLowerCase().replace(/[^a-z0-9]+/g, '_') : 'compare'}_in_short`;
 ---
 
 <section class="in-short" aria-labelledby="in-short-title" data-in-short>
@@ -20,6 +28,19 @@ const answer = buildInShortAnswer(competitor);
     <div class="in-short__main">
       <h2 id="in-short-title" class="ks-eyebrow in-short__title">{answer.heading}</h2>
       <p class="in-short__summary">{answer.summary}</p>
+      {freePreview && (
+        <p class="in-short__cta">
+          <a
+            class="btn btn--primary in-short__cta-button"
+            href={FREE_PREVIEW_CTA_HREF}
+            data-track={FREE_PREVIEW_CTA_TRACK}
+            data-track-placement={trackPlacement}
+          >
+            {FREE_PREVIEW_CTA_LABEL}
+          </a>
+          <span class="in-short__cta-note">See your own shop’s booking website first, free. No card needed.</span>
+        </p>
+      )}
     </div>
     <div class="in-short__notfor">
       <h3 class="ks-eyebrow ks-eyebrow--neutral in-short__label">{answer.notForLabel}</h3>
@@ -55,6 +76,20 @@ const answer = buildInShortAnswer(competitor);
     color: #e7e7e9;
     font-size: clamp(1rem, 1.2vw, 1.0625rem);
     line-height: 1.7;
+  }
+
+  .in-short__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .in-short__cta-note {
+    color: #a8a8ad;
+    font-size: 0.9rem;
+    line-height: 1.5;
   }
 
   .in-short__notfor {

@@ -75,6 +75,9 @@ Production crawl after P3 (66/66 sitemap URLs indexable, JSON-LD valid, IndexNow
 ## Free tool: self-employed barber tax calculator (27 Nov 2026)
 `/self-employed-barber-tax-calculator`: what a chair renter or self-employed barber puts aside each week, the bill for 2025/26 or 2026/27 (England, Wales and NI or Scotland) and the January and July payments, with rates from GOV.UK in one dated file. Linked from `/free-tools`, the header and footer, `/llms.txt` and the MTD article: `docs/seo/barber-tax-calculator-changelog.md`. Add 2027/28 rates before 6 April 2027.
 
+## SEO & GEO action plan of 6 Dec 2026 — code items done
+Direct answers naming KERSIVO (walk-ins guide, Vagaro), brand-first homepage title, new titles/descriptions for the four high-impression low-CTR pages, links into those guides and the website pages from `/compare` and the homepage, an in-body free preview CTA in every "In short" block, and a FAQPage from each Insights short answer: `docs/seo/seo-geo-plan-dec-2026-changelog.md`. Off-site follow-ups listed there.
+
 ## Small leftovers
 - New OG image (no "ZERO COMMISSION"; needs a design).
 - Virtual office address → `LEGAL_OPERATOR_SERVICE_ADDRESS` in `src/lib/legal/businessIdentity.ts` (footer line appears automatically).

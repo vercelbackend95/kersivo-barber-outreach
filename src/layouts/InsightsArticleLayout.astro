@@ -29,7 +29,11 @@ import {
 } from '@/lib/insights/insightsCta';
 import { isFreePreviewFlowEnabled } from '@/lib/freePreview/config';
 import { EDITORIAL_STANDARDS_PATH, extractInsightsCitations } from '@/lib/insights/editorialStandards';
-import { findInsightsShortAnswerSlot, getInsightsShortAnswer } from '@/lib/insights/insightsShortAnswers';
+import {
+  findInsightsShortAnswerSlot,
+  getInsightsKersivoFit,
+  getInsightsShortAnswer,
+} from '@/lib/insights/insightsShortAnswers';
 
 interface Props {
   title: string;
@@ -92,6 +96,7 @@ const midCta = showCta ? getInsightsCta('mid', freePreviewEnabled) : undefined;
 const endCta = showCta ? getInsightsCta('end', freePreviewEnabled) : undefined;
 /** Answer-first block under the hero (GEO/AEO): question + quotable answer, also used as Article.abstract. */
 const shortAnswer = isPublic ? getInsightsShortAnswer(slug) : undefined;
+const kersivoFit = shortAnswer ? getInsightsKersivoFit(slug) : undefined;
 let bodyLead = '';
 let bodyMain: string | undefined;
 let bodyMid = '';
@@ -142,6 +147,7 @@ const socialAlt = ogImageAlt ?? coverImageAlt ?? headline;
           ogImage,
           categoryId,
           abstract: shortAnswer?.answer,
+          faq: shortAnswer ? { question: shortAnswer.question, answer: shortAnswer.answer } : undefined,
           citation: bodyRefs ? extractInsightsCitations(bodyRefs) : undefined,
         })
       : undefined
@@ -171,7 +177,7 @@ const socialAlt = ogImageAlt ?? coverImageAlt ?? headline;
           {bodyMain !== undefined ? (
             <Fragment>
               {bodyLead && <Fragment set:html={bodyLead} />}
-              {bodyLead && shortAnswer && <InsightsShortAnswer shortAnswer={shortAnswer} />}
+              {bodyLead && shortAnswer && <InsightsShortAnswer shortAnswer={shortAnswer} kersivoFit={kersivoFit} />}
               <Fragment set:html={bodyMain} />
               {midCta && bodyMid && <InsightsCta cta={midCta} />}
               {bodyMid && <Fragment set:html={bodyMid} />}

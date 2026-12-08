@@ -1,15 +1,24 @@
 ---
-import { INSIGHTS_SHORT_ANSWER_LABEL, type InsightsShortAnswer } from '@/lib/insights/insightsShortAnswers';
+import {
+  INSIGHTS_KERSIVO_FIT_LABEL,
+  INSIGHTS_SHORT_ANSWER_LABEL,
+  type InsightsShortAnswer,
+} from '@/lib/insights/insightsShortAnswers';
 
 interface Props {
   shortAnswer: InsightsShortAnswer;
+  /** Optional "Where KERSIVO fits" line, kept apart from the neutral answer. */
+  kersivoFit?: string;
 }
 
-const { shortAnswer } = Astro.props;
+const { shortAnswer, kersivoFit } = Astro.props;
 ---
 
 <section class="insights-short-answer" aria-labelledby="insights-short-answer-heading">
   <p class="insights-short-answer__kicker">{INSIGHTS_SHORT_ANSWER_LABEL}</p>
   <h2 id="insights-short-answer-heading" class="insights-short-answer__question">{shortAnswer.question}</h2>
   <p class="insights-short-answer__answer">{shortAnswer.answer}</p>
+  {kersivoFit && (
+    <p class="insights-short-answer__fit"><strong>{INSIGHTS_KERSIVO_FIT_LABEL}:</strong> {kersivoFit}</p>
+  )}
 </section>

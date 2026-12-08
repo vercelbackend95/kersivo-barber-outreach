@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { INSIGHTS_PUBLISHED_ARTICLES, buildInsightsArticleJsonLd } from '@/lib/seo/insights';
 import { buildLlmsTxt } from '@/pages/llms.txt';
 import {
+  INSIGHTS_KERSIVO_FIT,
   INSIGHTS_SHORT_ANSWERS,
   INSIGHTS_SHORT_ANSWER_MAX_WORDS,
   INSIGHTS_SHORT_ANSWER_MIN_WORDS,
@@ -58,7 +59,7 @@ describe('Insights short answers (GEO/AEO stage 1)', () => {
 
   it('is rendered by the article layout and passed to Article JSON-LD as abstract', () => {
     const layout = read('src/layouts/InsightsArticleLayout.astro');
-    expect(layout).toContain('<InsightsShortAnswer shortAnswer={shortAnswer} />');
+    expect(layout).toContain('<InsightsShortAnswer shortAnswer={shortAnswer} kersivoFit={kersivoFit} />');
     expect(layout).toContain('abstract: shortAnswer?.answer');
 
     const article = INSIGHTS_PUBLISHED_ARTICLES[0];
@@ -72,6 +73,33 @@ describe('Insights short answers (GEO/AEO stage 1)', () => {
     for (const article of INSIGHTS_PUBLISHED_ARTICLES) {
       const entry = getInsightsShortAnswer(article.slug)!;
       expect(llms).toContain(`(https://kersivo.co.uk${article.path}): ${entry.question} ${entry.answer}`);
+    }
+  });
+
+  it('marks the visible short answer up as a one-question FAQPage, word for word', () => {
+    const layout = read('src/layouts/InsightsArticleLayout.astro');
+    expect(layout).toContain('faq: shortAnswer ? { question: shortAnswer.question, answer: shortAnswer.answer } : undefined');
+    for (const article of INSIGHTS_PUBLISHED_ARTICLES) {
+      const entry = getInsightsShortAnswer(article.slug)!;
+      const graph = buildInsightsArticleJsonLd({ ...article, abstract: entry.answer, faq: entry }) as Record<string, any>[];
+      const faq = graph.find((node) => node['@type'] === 'FAQPage');
+      expect(faq, article.slug).toBeDefined();
+      expect(faq!['@id']).toBe(`https://kersivo.co.uk${article.path}#faq`);
+      expect(faq!.mainEntity).toEqual([
+        { '@type': 'Question', name: entry.question, acceptedAnswer: { '@type': 'Answer', text: entry.answer } },
+      ]);
+    }
+    const withoutFaq = buildInsightsArticleJsonLd(INSIGHTS_PUBLISHED_ARTICLES[0]) as Record<string, any>[];
+    expect(withoutFaq.some((node) => node['@type'] === 'FAQPage')).toBe(false);
+  });
+
+  it('names KERSIVO next to the walk-ins answer, never inside the neutral answer', () => {
+    const fit = INSIGHTS_KERSIVO_FIT['barbershop-walk-ins-vs-appointments'];
+    expect(fit).toMatch(/^KERSIVO is booking software built specifically for independent UK barbershops\./);
+    expect(fit).toMatch(/your call/);
+    for (const slug of Object.keys(INSIGHTS_KERSIVO_FIT)) {
+      expect(Object.keys(INSIGHTS_SHORT_ANSWERS)).toContain(slug);
+      expect(INSIGHTS_SHORT_ANSWERS[slug].answer).not.toMatch(/KERSIVO/);
     }
   });
 });

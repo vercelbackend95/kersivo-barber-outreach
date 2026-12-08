@@ -1,6 +1,7 @@
 ---
 import { COMPETITOR_HUB_PLATFORMS } from '@/lib/compare/alternativesHubData';
 import { SAAS_MONTHLY_GBP } from '@/lib/seo/defaults';
+import { INSIGHTS_OWNER_EARNINGS, INSIGHTS_WALK_INS } from '@/lib/seo/insights';
 ---
 
 <section class="alt-hub-section alt-hub-guide" aria-labelledby="alt-hub-guide-title">
@@ -45,6 +46,12 @@ import { SAAS_MONTHLY_GBP } from '@/lib/seo/defaults';
           <strong>Switching.</strong> Ask what help is included to move clients, services and future appointments.
         </li>
       </ul>
+      <p class="alt-hub-guide__reading">
+        Two owner guides help you set your own numbers before you compare:
+        <a href={INSIGHTS_WALK_INS.path}>how barbershops handle walk-ins and appointments at peak hours</a>, and
+        <a href={INSIGHTS_OWNER_EARNINGS.path}>how much barbershop owners make in the UK</a>, where booking and card fees
+        are one of the three cost lines that decide it.
+      </p>
     </article>
 
     <article class="alt-hub-guide__block">
@@ -61,8 +68,10 @@ import { SAAS_MONTHLY_GBP } from '@/lib/seo/defaults';
       </p>
       <p>
         Many shops use both: a marketplace for discovery and their own site for regulars. Full KERSIVO
-        (£{SAAS_MONTHLY_GBP}/month per location) is built for the own-brand approach, with your website and standard
-        domain included.
+        (£{SAAS_MONTHLY_GBP}/month per location) is built for the own-brand approach, with your
+        <a href="/barbershop-websites">barbershop website</a> and standard domain included. If you are weighing up
+        the site itself, our <a href="/barbershop-website-design">barbershop website design guide</a> covers what it
+        should show.
       </p>
     </article>
   </div>

@@ -1,8 +1,15 @@
 ---
 import { getHomepageFaqItems } from '@/lib/seo/barbershopBookingFaq';
 import { isFreePreviewFlowEnabled } from '@/lib/freePreview/config';
+import { INSIGHTS_APPRENTICE_BARBER, INSIGHTS_OWNER_EARNINGS, INSIGHTS_WALK_INS } from '@/lib/seo/insights';
 
 const items = getHomepageFaqItems(isFreePreviewFlowEnabled());
+/** Owner guides with the most search demand (SEO & GEO plan, Dec 2026, item 5): descriptive anchors. */
+const guides = [
+  { href: INSIGHTS_WALK_INS.path, label: 'Walk-ins or appointments at peak hours' },
+  { href: INSIGHTS_OWNER_EARNINGS.path, label: 'How much barbershop owners make in the UK' },
+  { href: INSIGHTS_APPRENTICE_BARBER.path, label: 'Apprentice barber funding in 2026' },
+];
 ---
 
 <section id="faq" class="hv2-section hv2-faq" aria-labelledby="hv2-faq-title" data-hv2-chapter="07">
@@ -12,6 +19,14 @@ const items = getHomepageFaqItems(isFreePreviewFlowEnabled());
       <h2 id="hv2-faq-title" class="hv2-h2">Questions about Full KERSIVO?</h2>
       <p class="hv2-lead">Price, payments, setup, switching, your domain and cancelling.</p>
       <p class="hv2-faq__ask">Still have a question? <a href="#contact">Ask a question</a></p>
+      <nav class="hv2-faq__guides" aria-labelledby="hv2-faq-guides-title">
+        <p id="hv2-faq-guides-title" class="hv2-faq__guides-title">Guides for shop owners</p>
+        <ul>
+          {guides.map((guide) => (
+            <li><a href={guide.href}>{guide.label}</a></li>
+          ))}
+        </ul>
+      </nav>
     </header>
 
     <div class="hv2-faq__list">

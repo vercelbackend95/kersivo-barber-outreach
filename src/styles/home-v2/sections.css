@@ -2194,6 +2194,44 @@
   color: var(--hv2-muted);
 }
 
+.hv2 .hv2-faq__guides {
+  margin: 1.5rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hv2-line);
+}
+
+.hv2 .hv2-faq__guides-title {
+  margin: 0 0 0.5rem;
+  color: var(--hv2-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hv2 .hv2-faq__guides ul {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hv2 .hv2-faq__guides a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  color: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-underline-offset: 0.22em;
+}
+
+.hv2 .hv2-faq__guides a:hover {
+  text-decoration-color: currentColor;
+}
+
 .hv2-faq__list {
   border-top: 1px solid var(--hv2-line);
 }

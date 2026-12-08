@@ -473,6 +473,20 @@ a.insights-article-meta__category:hover { color: var(--accent-text); }
   line-height: 1.7;
 }
 
+.insights-short-answer__fit {
+  margin: 1rem 0 0;
+  padding-top: .9rem;
+  max-width: 68ch;
+  border-top: 1px solid #dedbd3;
+  color: #3a3d42;
+  font-size: .98rem;
+  line-height: 1.65;
+}
+
+.insights-short-answer__fit strong {
+  color: #1a1c1f;
+}
+
 /* "If you own the shop…" — owner bridge on articles that also draw employed barbers. */
 .insights-owner-note {
   width: min(100%, var(--insights-copy));
