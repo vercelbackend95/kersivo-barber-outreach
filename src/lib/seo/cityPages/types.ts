@@ -103,6 +103,8 @@ export type HeritageProductImage = string;
 /** The Google Maps → own website walk-through, set in a real district of the city. */
 export type CityJourney = {
   district: string;
+  /** Article the district takes after "in" ("in the Northern Quarter"); omit for names like Peckham. */
+  districtArticle?: 'the';
   /** Street or landmark the search is made from (district level only; no house numbers). */
   near: string;
   query: string;
