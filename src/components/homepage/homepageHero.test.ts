@@ -16,7 +16,7 @@ const between = (source: string, start: string, end: string) =>
 
 describe('homepage SEO', () => {
   it('uses the approved title and meta description', () => {
-    expect(DEFAULT_TITLE).toBe('Barbershop Software & Barber Booking System UK | KERSIVO');
+    expect(DEFAULT_TITLE).toBe('KERSIVO: Barbershop Software & Barber Booking System UK');
     expect(DEFAULT_DESCRIPTION).toBe(
       'UK barbershop software with your own branded website, domain and online bookings. Full KERSIVO is £39/month per location, with 0% KERSIVO commission.',
     );

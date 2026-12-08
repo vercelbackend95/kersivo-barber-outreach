@@ -180,9 +180,9 @@ export const INSIGHTS_OWNER_EARNINGS = {
   slug: 'how-much-do-barbershop-owners-make-uk',
   path: '/insights/how-much-do-barbershop-owners-make-uk',
   headline: 'What Does a UK Barbershop Owner Actually Earn? A Model Profit and Loss, Chair by Chair',
-  seoTitle: 'How Much Do Barbershop Owners Make in the UK? A Model P&L',
+  seoTitle: 'How Much Do Barbershop Owners Make? £22k vs £53k (UK Model)',
   description:
-    'A transparent UK model of what barbershop owners earn at two, four and six chairs, and the three cost lines that decide whether the shop pays its owner.',
+    'Two model four-chair UK shops take the same £180,000 a year. One owner keeps about £52,810, the other £21,781. The three cost lines that decide it.',
   categoryId: 'business-profit' as const satisfies InsightsCategoryId,
   publishedDate: '2026-10-19',
   verifiedDate: '2026-10-19',
@@ -216,9 +216,9 @@ export const INSIGHTS_APPRENTICE_BARBER = {
   slug: 'apprentice-barber-funding-costs-2026',
   path: '/insights/apprentice-barber-funding-costs-2026',
   headline: 'Is an Apprentice Barber Worth It? The 2026 Numbers for Small Shops in England',
-  seoTitle: 'Apprentice Barber Costs and Funding in 2026: Is It Worth It?',
+  seoTitle: 'Apprentice Barber Funding 2026: Up to £3,000, Free Training',
   description:
-    'Training is fully funded and hiring payments are up to £2,000, but supervision time is the real cost. A 2026 guide for barbershops in England.',
+    'Training is paid for and an eligible young apprentice can bring up to £3,000 in payments, but supervision time is the real cost. A 2026 guide for England.',
   categoryId: 'industry-people' as const satisfies InsightsCategoryId,
   publishedDate: '2026-10-19',
   verifiedDate: '2026-10-16',
@@ -287,9 +287,9 @@ export const INSIGHTS_WALK_INS = {
   slug: 'barbershop-walk-ins-vs-appointments',
   path: '/insights/barbershop-walk-ins-vs-appointments',
   headline: 'Walk-Ins or Appointments? What the Queue Is Telling a Barbershop Owner',
-  seoTitle: "Walk-Ins or Appointments? A Barbershop Owner's Guide",
+  seoTitle: 'Walk-Ins or Appointments? How Barbershops Handle Peak Hours',
   description:
-    'Why barbershop waiting times grow so fast as the shop gets busy, what walk-aways and empty slots really cost, and how to choose walk-ins, bookings or both.',
+    'At peak hours a small rise in demand means much longer waits. When walk-ins, appointments or a hybrid suit a barbershop, and a two-week audit to decide.',
   categoryId: 'bookings-operations' as const satisfies InsightsCategoryId,
   publishedDate: '2026-10-18',
   verifiedDate: '2026-10-16',
@@ -624,6 +624,12 @@ export function buildInsightsArticleJsonLd(article: {
   abstract?: string;
   /** Sources from the article's References/Sources list (extractInsightsCitations). */
   citation?: ReadonlyArray<{ '@type': 'CreativeWork'; name: string; url: string }>;
+  /**
+   * The visible "Short answer" question and answer. Emitted as a one-question FAQPage so the
+   * Q&A the reader sees is also marked up (SEO & GEO plan, Dec 2026, item 7). Only the text that is
+   * shown on the page: never extra questions that exist only in the markup.
+   */
+  faq?: { question: string; answer: string };
 }) {
   const siteUrl = getPublicSiteUrl();
   const organizationId = getKersivoOrganizationId(siteUrl);
@@ -665,7 +671,7 @@ export function buildInsightsArticleJsonLd(article: {
   if (article.citation && article.citation.length > 0) {
     payload.citation = article.citation;
   }
-  return [
+  const graph: Record<string, unknown>[] = [
     buildKersivoEntityJsonLd(),
     payload,
     buildInsightsBreadcrumbs({
@@ -674,4 +680,22 @@ export function buildInsightsArticleJsonLd(article: {
       categoryId: article.categoryId,
     }),
   ];
+  if (article.faq) {
+    graph.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      '@id': url + '#faq',
+      url,
+      inLanguage: 'en-GB',
+      isPartOf: { '@id': getKersivoWebsiteId(siteUrl) },
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: article.faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: article.faq.answer },
+        },
+      ],
+    });
+  }
+  return graph;
 }

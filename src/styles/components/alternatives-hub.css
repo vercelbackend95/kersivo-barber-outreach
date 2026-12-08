@@ -911,6 +911,21 @@
   margin: 0 0 0.9rem;
 }
 
+.alt-hub-guide__block p a {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-decoration-color: var(--hub-red-text);
+  text-underline-offset: 0.2em;
+}
+
+.alt-hub-guide__block p a:hover {
+  color: var(--hub-red-text);
+}
+
+.alt-hub-guide__reading {
+  margin-top: 1.1rem !important;
+}
+
 .alt-hub-guide__list {
   display: grid;
   gap: 0.6rem;

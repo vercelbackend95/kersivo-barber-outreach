@@ -124,6 +124,24 @@ export const INSIGHTS_SHORT_ANSWERS: Readonly<Record<string, InsightsShortAnswer
   },
 };
 
+/**
+ * "Where KERSIVO fits": one or two sentences shown under the short answer on buyer-adjacent articles
+ * whose search questions already bring owners comparing booking setups (SEO & GEO plan, Dec 2026, item 2).
+ * Kept apart from the answer on purpose: the answer stays a neutral editorial summary (and the Article
+ * abstract and FAQPage answer), while this line names KERSIVO for readers and AI tools that ask who
+ * offers it. Only approved product facts; never a claim about the article's outcomes.
+ */
+export const INSIGHTS_KERSIVO_FIT_LABEL = 'Where KERSIVO fits';
+
+export const INSIGHTS_KERSIVO_FIT: Readonly<Record<string, string>> = {
+  'barbershop-walk-ins-vs-appointments':
+    'KERSIVO is booking software built specifically for independent UK barbershops. With Full KERSIVO, clients book appointments on your shop’s own website, which can also tell them how walk-ins work. Whether you take walk-ins, and when, stays your call.',
+};
+
+export function getInsightsKersivoFit(slug: string): string | undefined {
+  return INSIGHTS_KERSIVO_FIT[slug];
+}
+
 export function getInsightsShortAnswer(slug: string): InsightsShortAnswer | undefined {
   return INSIGHTS_SHORT_ANSWERS[slug];
 }

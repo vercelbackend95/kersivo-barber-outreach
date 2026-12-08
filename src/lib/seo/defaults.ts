@@ -1,6 +1,6 @@
 export const SITE_NAME = 'KERSIVO';
 
-export const DEFAULT_TITLE = 'Barbershop Software & Barber Booking System UK | KERSIVO';
+export const DEFAULT_TITLE = 'KERSIVO: Barbershop Software & Barber Booking System UK';
 
 export const DEFAULT_OG_IMAGE_PATH = '/images/og/kersivo-og.jpg';
 
