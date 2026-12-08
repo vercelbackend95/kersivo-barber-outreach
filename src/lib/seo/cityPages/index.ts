@@ -19,6 +19,7 @@ import { getKersivoOrganizationId, getKersivoWebsiteId } from '@/lib/seo/kersivo
 import { getPublicSiteUrl } from '@/lib/setup/siteUrl';
 import { BIRMINGHAM_CITY_PAGE } from './birmingham';
 import { BOURNEMOUTH_CITY_PAGE } from './bournemouth';
+import { BRISTOL_CITY_PAGE } from './bristol';
 import { LEEDS_CITY_PAGE } from './leeds';
 import { LONDON_CITY_PAGE } from './london';
 import type { CityFaq, CityPage, CitySource } from './types';
@@ -32,6 +33,7 @@ export const PUBLISHED_CITY_PAGES: readonly CityPage[] = [
   LONDON_CITY_PAGE,
   BIRMINGHAM_CITY_PAGE,
   LEEDS_CITY_PAGE,
+  BRISTOL_CITY_PAGE,
   BOURNEMOUTH_CITY_PAGE,
 ];
 

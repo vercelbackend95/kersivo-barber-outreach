@@ -2,7 +2,7 @@
 
 Published: London (`src/lib/seo/cityPages/london.ts`), Birmingham (`src/lib/seo/cityPages/birmingham.ts`) and
 Bournemouth (`src/lib/seo/cityPages/bournemouth.ts`), all researched and checked 24 November 2026, and Leeds
-(`src/lib/seo/cityPages/leeds.ts`), checked 30 November 2026.
+(`src/lib/seo/cityPages/leeds.ts`) and Bristol (`src/lib/seo/cityPages/bristol.ts`), checked 30 November 2026.
 This is the workflow for adding the next city. A city ships only with its own research file; there is no
 way to publish a city by name alone, so we never end up with thin, name-swapped pages.
 
@@ -144,3 +144,32 @@ the targeting follows the query pattern, title and H1. Confirm volumes in Search
   big-city fade band, Google Business Profile Help pages. Stripe UK pricing from `stripeFacts.ts`.
 - The walkthrough is set on Harrogate Road in Chapel Allerton; its service (taper fade + beard shape) shows a fictional
   £26 via `journey.servicePrice`; the calculator keeps the £18 fade. Search volumes not checked (no keyword tool connected).
+
+## Bristol sources (checked 30 November 2026)
+
+- Booksy, "Skin Fade in Bristol" search (`https://booksy.com/en-gb/s/skin-fade/1033813_bristol`, both results pages,
+  read directly on booksy.com): the adult skin fade list price on the results card of 27 barbershops, listed in
+  `BRISTOL_FADE_SAMPLE` with any student price the card shows. Left out: services marked mobile (4), a shop with no
+  fade on its card, a shop with two adult skin fade prices (clipper and cut-throat), three "from" prices (+), a
+  barber's own listing at a shop already in the sample, and one adult price (£10) below the same shop's under-16 price.
+  Result: £16–£35, middle and most common price £25 (8 of 27, calculator default); BS1 (8 shops) £20–£35; south of the
+  river, BS3/BS4/BS13/BS14 (6 shops) £16–£28; 12 of 27 show a student fade £2–£6 under the adult price.
+- The Barber Board guide, re-read: UK big-city fade band (£16–£30, typical £22), for comparison.
+- TrimCheck chair-rental guide, re-read: no Bristol band (Bristol is listed among cities without a page yet), so the page
+  shows the Manchester/Birmingham/Leeds/Glasgow band (£90–£150 a week, 60/40) and says it is not a Bristol figure.
+- Business rates from GOV.UK, all read the same day: the 2026/27 multipliers notice (10 Feb 2026), HM Treasury's RHL
+  qualifying-use guidance (updated 30 Mar 2026: hair and beauty salons incl. hairdressers, appointment-only premises
+  count), small business rate relief (incl. the £13,500 = 50% example) and supporting small business relief (£800 or 5%
+  up to £20,000 rateable value, council adjusts the bill). Bristol City Council's own pages (bristol.gov.uk) were not
+  reachable from the session's network, so the page cites GOV.UK and only names the council as the billing authority.
+  **Optional before merge:** read bristol.gov.uk's "Changes to business rates multipliers from 2026" and the Supporting
+  Small Business Relief 2026 page and add them as sources if they match.
+- GOV.UK "Driving in a Clean Air Zone" (updated 12 Feb 2026): Bristol is a Class D zone (cars included), minimum Euro 4
+  petrol / Euro 6 diesel. The daily charge amount is not stated on the page (it is on bristol.gov.uk).
+- MTD press release (5 Oct 2026), re-read. Google Business Profile Help pages (read 24 Nov 2026), Stripe UK pricing
+  from `stripeFacts.ts`.
+- The walkthrough is set at the bottom of Gloucester Road in Bishopston (Tuesday 18:15 with Rafi, who works Tuesdays).
+  Map streets: Gloucester Road, Cheltenham Road, Zetland Road and Elton Road meeting at the junction by the Arches, with
+  the Severn Beach line and Montpelier station to the east; checked through search results (Gloucester Road starts at
+  the Cheltenham Road / Zetland Road / Elton Road junction; Montpelier station is east of the Cheltenham Road viaduct),
+  as OpenStreetMap and Wikipedia were not reachable from the session. Search volumes not checked (no keyword tool connected).
