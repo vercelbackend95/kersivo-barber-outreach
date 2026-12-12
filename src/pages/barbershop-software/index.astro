@@ -1,0 +1,397 @@
+---
+/*
+ * /barbershop-software — the KERSIVO story, told as a film on scroll (GSAP + ScrollTrigger).
+ * Six acts, each one pinned scene on wider screens. Every word a search engine or assistant needs is
+ * in the server HTML in its final state; motion only decorates it. Without JavaScript, or with
+ * prefers-reduced-motion, every scene renders composed and nothing pins.
+ */
+import LandingLayout from '@/layouts/LandingLayout.astro';
+import Footer50 from '@/components/footer50.astro';
+import { buildKersivoEntityJsonLd } from '@/lib/seo/kersivoEntityJsonLd';
+import { buildBarbershopSoftwareJsonLd } from '@/lib/seo/barbershopSoftwareJsonLd';
+import { KERSIVO_CONTACT_EMAIL, getFooterSocialLinks } from '@/lib/seo/footerSocialLinks';
+import { FREE_PREVIEW_CTA_HREF } from '@/lib/freePreview/fullPlanCta';
+import { KERSIVO_LIVE_DEMO_HREF } from '@/lib/demo/heritage/links';
+import {
+  KBS_ACTS,
+  KBS_ANSWER,
+  KBS_ANSWER_TITLE,
+  KBS_CAST,
+  KBS_CAST_TITLE,
+  KBS_CLOSE_LEAD,
+  KBS_CLOSE_NOTE,
+  KBS_CLOSE_STARTER,
+  KBS_CLOSE_TITLE,
+  KBS_DESCRIPTION,
+  KBS_FACTS,
+  KBS_FAQ_TITLE,
+  KBS_FAQS,
+  KBS_HERO,
+  KBS_NUMBERS_NOTE,
+  KBS_PAGE_PATH,
+  KBS_PLANS,
+  KBS_PLANS_TITLE,
+  KBS_STATEMENT,
+  KBS_TITLE,
+} from '@/lib/seo/barbershopSoftwarePage';
+import '@/styles/components/barbershop-software.css';
+
+const currentYear = new Date().getFullYear();
+const statementWords = KBS_STATEMENT.split(' ');
+const act = (id: (typeof KBS_ACTS)[number]['id']) => KBS_ACTS.find((a) => a.id === id)!;
+
+// Scene props (decorative, aria-hidden). The shop is a placeholder; the diary is illustrative.
+const DMS = ['Got anything at 3?', 'Can I move to Saturday?', 'Is Kit in tomorrow?', 'Missed call · 2'];
+const SERVICES = [
+  { name: 'Skin fade', time: '45 min' },
+  { name: 'Beard trim', time: '20 min' },
+  { name: 'Cut & beard', time: '60 min' },
+];
+const BARBERS = ['Kit', 'Arthur', 'Rafi'];
+const TIMES = ['10:00', '11:15', '12:30', '14:30', '15:45', '17:00'];
+const DIARY = [
+  { col: 0, start: 0, len: 2, label: 'Skin fade' },
+  { col: 0, start: 3, len: 1, label: 'Beard trim' },
+  { col: 0, start: 5, len: 2, label: 'Cut & beard' },
+  { col: 1, start: 1, len: 2, label: 'Skin fade' },
+  { col: 1, start: 4, len: 2, label: 'Kids cut' },
+  { col: 2, start: 0, len: 1, label: 'Beard trim' },
+  { col: 2, start: 2, len: 2, label: 'Skin fade' },
+  { col: 2, start: 5, len: 1, label: 'Line up' },
+];
+const SPARK = 'M0,46 C20,40 34,44 52,34 C70,24 86,30 104,22 C122,14 140,20 158,12 C176,6 190,8 200,4';
+---
+
+<LandingLayout
+  title={KBS_TITLE}
+  description={KBS_DESCRIPTION}
+  canonicalPath={KBS_PAGE_PATH}
+  jsonLd={[buildKersivoEntityJsonLd(), buildBarbershopSoftwareJsonLd()]}
+>
+  <main class="kbs landing-overflow-guard" data-kbs>
+    <script is:inline>
+      // Hide the opening titles before first paint only when they will animate; a failsafe shows them.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('kbs-motion');
+        window.setTimeout(function () {
+          var hero = document.querySelector('[data-kbs-hero]');
+          if (hero) hero.classList.add('is-in');
+        }, 2500);
+      }
+    </script>
+
+    <!-- HUD: act counter and timecode, decorative -->
+    <div class="kbs-hud" aria-hidden="true" data-kbs-hud>
+      <span class="kbs-hud__rec"><i></i>KERSIVO</span>
+      <span class="kbs-hud__act" data-kbs-hud-act>Opening</span>
+      <span class="kbs-hud__tc" data-kbs-hud-tc>00:00:00</span>
+      <span class="kbs-hud__bar"><span data-kbs-hud-bar></span></span>
+    </div>
+
+    <!-- Opening titles -->
+    <section class="kbs-hero" aria-labelledby="kbs-hero-title" data-kbs-hero>
+      <span class="kbs-hero__bar kbs-hero__bar--top" aria-hidden="true" data-kbs-letterbox></span>
+      <span class="kbs-hero__bar kbs-hero__bar--bottom" aria-hidden="true" data-kbs-letterbox></span>
+      <span class="kbs-hero__light" aria-hidden="true" data-kbs-light></span>
+      <span class="kbs-grain" aria-hidden="true"></span>
+      <div class="kbs-wrap kbs-hero__inner" data-kbs-hero-inner>
+        <p class="kbs-eyebrow" data-kbs-enter><i aria-hidden="true"></i>{KBS_HERO.eyebrow}</p>
+        <h1 id="kbs-hero-title" class="kbs-hero__title">
+          {KBS_HERO.titleLines.map((line, i) => (
+            <span class="kbs-hero__line">
+              <span class:list={['kbs-hero__line-inner', { 'kbs-red': i === 1 }]} data-kbs-rise>{line}</span>
+            </span>
+          ))}
+        </h1>
+        <p class="kbs-hero__lead" data-kbs-enter>{KBS_HERO.lead}</p>
+        <div class="kbs-actions" data-kbs-enter>
+          <a class="btn btn--primary kbs-btn" href={FREE_PREVIEW_CTA_HREF} data-track="build_preview_click">
+            {KBS_HERO.primary}
+            <span class="kbs-btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="kbs-link" href="#story">{KBS_HERO.secondary} <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logline: the direct answer -->
+    <section class="kbs-answer" id="in-short" aria-labelledby="kbs-answer-title">
+      <div class="kbs-wrap kbs-answer__grid">
+        <div>
+          <p class="kbs-eyebrow"><i aria-hidden="true"></i>Logline</p>
+          <h2 id="kbs-answer-title" class="kbs-h2 kbs-h2--sm">{KBS_ANSWER_TITLE}</h2>
+        </div>
+        <div>
+          <p class="kbs-answer__text">{KBS_ANSWER}</p>
+          <dl class="kbs-answer__facts">
+            {KBS_FACTS.map((fact) => (
+              <div class="kbs-answer__fact">
+                <dt>{fact.term}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- The story: six acts -->
+    <div class="kbs-story" id="story" data-kbs-story>
+      {KBS_ACTS.map((a) => (
+        <section class={`kbs-act kbs-act--${a.id}`} id={`act-${a.id}`} aria-labelledby={`kbs-act-${a.id}`} data-kbs-act={a.id} data-kbs-act-label={`Act ${a.index} · ${a.label}`}>
+          <div class="kbs-act__pin" data-kbs-pin>
+            <div class="kbs-wrap kbs-act__grid">
+              <div class="kbs-act__copy" data-kbs-copy>
+                <p class="kbs-act__meta"><span class="kbs-act__num">Act {a.index}</span><span>{a.label}</span></p>
+                <h2 id={`kbs-act-${a.id}`} class="kbs-act__title">{a.title}</h2>
+                <p class="kbs-act__body">{a.body}</p>
+                {a.link && (
+                  <a class="kbs-link kbs-act__link" href={a.link.href}>{a.link.label} <span aria-hidden="true">→</span></a>
+                )}
+                {a.id === 'numbers' && <p class="kbs-note kbs-act__note">{KBS_NUMBERS_NOTE}</p>}
+              </div>
+
+              <div class="kbs-stage" aria-hidden="true" data-kbs-stage>
+                <span class="kbs-stage__glow"></span>
+
+                {a.id === 'direct' && (
+                  <div class="kbs-sc-direct">
+                    <ul class="kbs-dms">
+                      {DMS.map((dm, i) => <li class:list={['kbs-dm', { 'kbs-dm--call': i === DMS.length - 1 }]} data-kbs-dm>{dm}</li>)}
+                    </ul>
+                    <div class="kbs-booklink" data-kbs-booklink>
+                      <span class="kbs-booklink__dot"></span>
+                      <span class="kbs-booklink__text">yourbarbershop.co.uk<b>/book</b></span>
+                      <span class="kbs-booklink__chip">Book now</span>
+                    </div>
+                  </div>
+                )}
+
+                {a.id === 'website' && (
+                  <div class="kbs-browser" data-kbs-browser>
+                    <div class="kbs-browser__bar">
+                      <span class="kbs-browser__dots"><i></i><i></i><i></i></span>
+                      <span class="kbs-browser__url"><span class="kbs-browser__lock"></span><span class="kbs-browser__type" data-kbs-type>yourbarbershop.co.uk</span><span class="kbs-browser__caret"></span></span>
+                    </div>
+                    <div class="kbs-site">
+                      <div class="kbs-site__nav" data-kbs-site><span class="kbs-site__logo">YOUR SHOP</span><span class="kbs-site__links"><i></i><i></i><i></i></span></div>
+                      <div class="kbs-site__hero" data-kbs-site>
+                        <span class="kbs-site__kicker">Barbers since day one</span>
+                        <span class="kbs-site__title">Sharp cuts.<br />Booked online.</span>
+                        <span class="kbs-site__cta">Book now</span>
+                      </div>
+                      <ul class="kbs-site__services">
+                        {SERVICES.map((s) => <li data-kbs-site><span>{s.name}</span><small>{s.time}</small></li>)}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                {a.id === 'booking' && (
+                  <div class="kbs-phone" data-kbs-phone>
+                    <div class="kbs-phone__notch"></div>
+                    <div class="kbs-phone__steps"><i data-kbs-step-dot></i><i data-kbs-step-dot></i><i data-kbs-step-dot></i><i data-kbs-step-dot></i></div>
+                    <div class="kbs-phone__screens">
+                      <div class="kbs-screen" data-kbs-screen>
+                        <p class="kbs-screen__h">Choose a service</p>
+                        {SERVICES.map((s, i) => <p class:list={['kbs-row', { 'is-pick': i === 0 }]}><span>{s.name}</span><small>{s.time}</small></p>)}
+                      </div>
+                      <div class="kbs-screen" data-kbs-screen>
+                        <p class="kbs-screen__h">Choose a barber</p>
+                        <div class="kbs-barbers">
+                          {BARBERS.map((b, i) => <span class:list={['kbs-barber', { 'is-pick': i === 0 }]}><i>{b[0]}</i>{b}</span>)}
+                        </div>
+                      </div>
+                      <div class="kbs-screen" data-kbs-screen>
+                        <p class="kbs-screen__h">Saturday</p>
+                        <div class="kbs-times">
+                          {TIMES.map((t) => <span class:list={['kbs-time', { 'is-pick': t === '14:30' }]}>{t}</span>)}
+                        </div>
+                      </div>
+                      <div class="kbs-screen kbs-screen--done" data-kbs-screen>
+                        <svg class="kbs-check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" pathLength="1"></circle><path d="M15 27l7 7 15-16" pathLength="1"></path></svg>
+                        <p class="kbs-screen__h">You’re booked</p>
+                        <p class="kbs-screen__sub">Skin fade with Kit<br />Saturday, 14:30</p>
+                        <span class="kbs-chip">Deposit paid</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {a.id === 'reminders' && (
+                  <div class="kbs-lock">
+                    <p class="kbs-lock__time">09:41</p>
+                    <p class="kbs-lock__date">Friday</p>
+                    <ul class="kbs-notes">
+                      <li class="kbs-notif" data-kbs-notif><span class="kbs-notif__app">Email</span><b>Booking confirmed</b><span>Skin fade with Kit · Sat 14:30</span></li>
+                      <li class="kbs-notif" data-kbs-notif><span class="kbs-notif__app">SMS</span><b>See you tomorrow</b><span>Reminder: 14:30 with Kit</span></li>
+                      <li class="kbs-notif kbs-notif--ok" data-kbs-notif><span class="kbs-notif__app">Diary</span><b>Arrived</b><span>Saturday · 14:28</span></li>
+                    </ul>
+                  </div>
+                )}
+
+                {a.id === 'diary' && (
+                  <div class="kbs-diary" data-kbs-diary>
+                    <div class="kbs-diary__head">
+                      <span>Today</span>
+                      {BARBERS.map((b) => <span>{b}</span>)}
+                    </div>
+                    <div class="kbs-diary__body">
+                      <div class="kbs-diary__times">{TIMES.concat(['18:15']).map((t) => <span>{t}</span>)}</div>
+                      {BARBERS.map((_, col) => (
+                        <div class="kbs-diary__col">
+                          {DIARY.filter((d) => d.col === col).map((d) => (
+                            <span class="kbs-slot" style={`--s:${d.start};--l:${d.len}`} data-kbs-slot>{d.label}</span>
+                          ))}
+                        </div>
+                      ))}
+                      <span class="kbs-diary__now" data-kbs-now></span>
+                    </div>
+                  </div>
+                )}
+
+                {a.id === 'numbers' && (
+                  <div class="kbs-dash">
+                    <div class="kbs-kpi" data-kbs-kpi><span>Bookings</span><b data-kbs-count="142">142</b><small class="is-good">+8.4% vs last week</small></div>
+                    <div class="kbs-kpi" data-kbs-kpi><span>Utilisation</span><b data-kbs-count="72" data-kbs-suffix="%">72%</b><small class="is-good">+6.2 pts</small></div>
+                    <div class="kbs-kpi" data-kbs-kpi><span>No-shows</span><b data-kbs-count="3" data-kbs-suffix="%">3%</b><small class="is-good">−1.1 pts</small></div>
+                    <div class="kbs-kpi kbs-kpi--chart" data-kbs-kpi>
+                      <span>This week</span>
+                      <svg viewBox="0 0 200 50" preserveAspectRatio="none"><path class="kbs-spark__area" d={`${SPARK} L200,50 L0,50 Z`}></path><path class="kbs-spark" d={SPARK} pathLength="1" data-kbs-spark></path></svg>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <!-- Statement: words light up on scroll -->
+    <section class="kbs-statement" aria-label="KERSIVO in one line" data-kbs-statement>
+      <div class="kbs-wrap">
+        <p class="kbs-statement__text">
+          {statementWords.map((word) => <span class="kbs-word" data-kbs-word>{word} </span>)}
+        </p>
+      </div>
+    </section>
+
+    <!-- The cast -->
+    <section class="kbs-cast" aria-labelledby="kbs-cast-title">
+      <div class="kbs-wrap">
+        <p class="kbs-eyebrow"><i aria-hidden="true"></i>The cast</p>
+        <h2 id="kbs-cast-title" class="kbs-h2">{KBS_CAST_TITLE}</h2>
+        <ul class="kbs-cast__grid" data-kbs-cast>
+          {KBS_CAST.map((item, i) => (
+            <li class="kbs-cast__item" data-kbs-cast-item>
+              <span class="kbs-cast__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="kbs-cast__title">
+                {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+              </h3>
+              <p class="kbs-cast__body">{item.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="kbs-cast__more">
+          <a class="kbs-link" href="/compare">Compare UK barbershop software <span aria-hidden="true">→</span></a>
+          <a class="kbs-link" href={KERSIVO_LIVE_DEMO_HREF} data-track="view_live_demo_click">Open the live demo <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Plans -->
+    <section class="kbs-plans" aria-labelledby="kbs-plans-title">
+      <div class="kbs-wrap">
+        <p class="kbs-eyebrow"><i aria-hidden="true"></i>Plans</p>
+        <h2 id="kbs-plans-title" class="kbs-h2">{KBS_PLANS_TITLE}</h2>
+        <div class="kbs-plans__grid">
+          <article class="kbs-plan kbs-plan--full" aria-labelledby="kbs-plan-full">
+            <div class="kbs-plan__top">
+              <h3 id="kbs-plan-full" class="kbs-plan__name">{KBS_PLANS.full.name}</h3>
+              <span class="kbs-plan__badge">{KBS_PLANS.full.badge}</span>
+            </div>
+            <p class="kbs-plan__price"><b>{KBS_PLANS.full.price}</b><span>{KBS_PLANS.full.unit}</span></p>
+            <p class="kbs-plan__pitch">{KBS_PLANS.full.pitch}</p>
+            <p class="kbs-plan__fees">{KBS_PLANS.full.fees.map((fee) => <span>{fee}</span>)}</p>
+            <div class="kbs-plan__actions">
+              <a class="btn btn--primary kbs-btn" href={FREE_PREVIEW_CTA_HREF} data-track="build_preview_click">
+                {KBS_HERO.primary}
+                <span class="kbs-btn__arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="kbs-link" href="/pricing#plan" data-track="plan_my_setup_click">{KBS_PLANS.full.pricingLink} <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="kbs-plan kbs-plan--starter" aria-labelledby="kbs-plan-starter">
+            <div class="kbs-plan__top">
+              <h3 id="kbs-plan-starter" class="kbs-plan__name">{KBS_PLANS.starter.name}</h3>
+            </div>
+            <p class="kbs-plan__price"><b>{KBS_PLANS.starter.price}</b><span>{KBS_PLANS.starter.unit}</span></p>
+            <p class="kbs-plan__pitch">{KBS_PLANS.starter.pitch}</p>
+            <div class="kbs-plan__actions">
+              <a class="kbs-link kbs-link--quiet" href="/starter" data-track="starter_plan_explore_click">{KBS_PLANS.starter.link} <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="kbs-faq" id="faq" aria-labelledby="kbs-faq-title">
+      <div class="kbs-wrap kbs-faq__grid">
+        <div>
+          <p class="kbs-eyebrow"><i aria-hidden="true"></i>FAQ</p>
+          <h2 id="kbs-faq-title" class="kbs-h2">{KBS_FAQ_TITLE}</h2>
+        </div>
+        <div class="kbs-faq__list">
+          {KBS_FAQS.map((faq, i) => (
+            <details class="kbs-faq__item" open={i === 0}>
+              <summary class="kbs-faq__q"><h3>{faq.question}</h3><span class="kbs-faq__icon" aria-hidden="true"></span></summary>
+              <p class="kbs-faq__a">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Credits -->
+    <section class="kbs-close" aria-labelledby="kbs-close-title" data-kbs-close>
+      <span class="kbs-grain" aria-hidden="true"></span>
+      <div class="kbs-wrap kbs-close__inner">
+        <p class="kbs-eyebrow kbs-eyebrow--center"><i aria-hidden="true"></i>Final scene</p>
+        <h2 id="kbs-close-title" class="kbs-close__title" data-kbs-close-title>{KBS_CLOSE_TITLE}</h2>
+        <p class="kbs-close__lead">{KBS_CLOSE_LEAD}</p>
+        <div class="kbs-actions kbs-actions--center">
+          <a class="btn btn--primary kbs-btn" href={FREE_PREVIEW_CTA_HREF} data-track="build_preview_click">
+            {KBS_HERO.primary}
+            <span class="kbs-btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="kbs-link" href="/starter" data-track="starter_plan_explore_click">{KBS_CLOSE_STARTER}</a>
+        </div>
+        <p class="kbs-note kbs-close__legal">{KBS_CLOSE_NOTE}</p>
+      </div>
+    </section>
+
+    <Footer50
+      contactEmail={KERSIVO_CONTACT_EMAIL}
+      brandName="KERSIVO"
+      copyright={`© ${currentYear} KERSIVO`}
+      social={getFooterSocialLinks()}
+    />
+  </main>
+</LandingLayout>
+
+<script>
+  import { initBarbershopSoftwareStory } from '@/lib/landing/kbs/story';
+
+  const boot = () => {
+    const root = document.querySelector<HTMLElement>('main[data-kbs]');
+    if (!root || root.dataset.kbsBound === 'true') return;
+    root.dataset.kbsBound = 'true';
+    const cleanup = initBarbershopSoftwareStory(root);
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
+  };
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
