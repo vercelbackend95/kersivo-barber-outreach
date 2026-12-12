@@ -18,6 +18,7 @@ import { STARTER_FAQ_ITEMS, STARTER_PAGE_PATH } from '@/lib/seo/starterPage';
 import { BARBERSHOP_WEBSITES_PAGE_DESCRIPTION, BARBERSHOP_WEBSITES_PAGE_PATH, getBarbershopWebsitesFaqs } from '@/lib/seo/barbershopWebsitesPage';
 import { BARBERSHOP_ONLINE_BOOKING_PAGE_DESCRIPTION, BARBERSHOP_ONLINE_BOOKING_PAGE_PATH } from '@/lib/seo/barbershopOnlineBookingPage';
 import { KAR_ANSWER, KAR_FAQS, KAR_PAGE_PATH } from '@/lib/seo/adminReportsExperience';
+import { KBS_ANSWER, KBS_FAQS, KBS_PAGE_PATH } from '@/lib/seo/barbershopSoftwarePage';
 import { RETAIL_PICKUP_FAQ_ITEMS, RETAIL_PICKUP_HERO, RETAIL_PICKUP_PAGE_PATH } from '@/lib/seo/retailPickupPage';
 import { ABOUT_ENTITY_DEFINITION, ABOUT_PAGE_PATH } from '@/lib/seo/aboutPage';
 import { ALTERNATIVES_HUB_DIRECT_ANSWER, ALTERNATIVES_HUB_FAQ_ITEMS, ALTERNATIVES_HUB_PAGE_PATH } from '@/lib/seo/alternativesHubSeo';
@@ -96,6 +97,7 @@ export function getLlmsFullSections(freePreview: boolean): LlmsFullSection[] {
           answer: [BARBERSHOP_ONLINE_BOOKING_PAGE_DESCRIPTION],
           faqs: toFaqs(ONLINE_BOOKING_FAQ_ITEMS),
         },
+        { path: KBS_PAGE_PATH, name: 'Barbershop software', answer: [KBS_ANSWER], faqs: toFaqs(KBS_FAQS) },
         { path: KAR_PAGE_PATH, name: 'Admin & reports', answer: [KAR_ANSWER], faqs: toFaqs(KAR_FAQS) },
         { path: RETAIL_PICKUP_PAGE_PATH, name: 'Retail pickup', answer: [RETAIL_PICKUP_HERO.lead], faqs: toFaqs(RETAIL_PICKUP_FAQ_ITEMS) },
         { path: ABOUT_PAGE_PATH, name: 'About KERSIVO', answer: [ABOUT_ENTITY_DEFINITION], faqs: [] },

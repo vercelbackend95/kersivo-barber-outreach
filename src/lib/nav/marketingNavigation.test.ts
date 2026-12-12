@@ -83,6 +83,7 @@ describe('marketing navigation config', () => {
     const product = buildMarketingNavigation().find((group) => group.id === 'product')!;
     const included = product.sections.find((section) => section.id === 'included')!;
     expect(included.items.map((item) => item.href)).toEqual([
+      '/barbershop-software',
       '/barbershop-websites',
       '/barbershop-online-booking',
       '/barbershop-reports',

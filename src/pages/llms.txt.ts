@@ -16,6 +16,7 @@ import { KERSIVO_ENTITY_DESCRIPTION } from '@/lib/seo/kersivoEntityJsonLd';
 import { getPublicSiteUrl } from '@/lib/setup/siteUrl';
 import { KERSIVO_LIVE_DEMO_HREF } from '@/lib/demo/heritage/links';
 import { KAR_PAGE_PATH } from '@/lib/seo/adminReportsExperience';
+import { KBS_LLMS_SUMMARY, KBS_PAGE_PATH } from '@/lib/seo/barbershopSoftwarePage';
 import { BARBERSHOP_WEBSITE_DESIGN_LLMS_SUMMARY, BARBERSHOP_WEBSITE_DESIGN_PAGE_PATH } from '@/lib/seo/barbershopWebsiteDesignPage';
 import { FREE_PREVIEW_PAGE_PATH, isFreePreviewFlowEnabled } from '@/lib/freePreview/config';
 import { KVB_PAGE_PATH } from '@/lib/seo/kersivoVsBooksyExperience';
@@ -57,6 +58,7 @@ export function buildLlmsTxt(siteUrl: string, freePreview = isFreePreviewFlowEna
           ),
         ]
       : []),
+    link(KBS_PAGE_PATH, 'Barbershop software', KBS_LLMS_SUMMARY),
     link('/barbershop-websites', 'Barbershop websites', 'the branded website, domain and setup process in Full KERSIVO'),
     link(BARBERSHOP_WEBSITE_DESIGN_PAGE_PATH, 'Barbershop website design', BARBERSHOP_WEBSITE_DESIGN_LLMS_SUMMARY),
     link('/barbershop-online-booking', 'Barbershop online booking guide', 'how clients book step by step, how free times are worked out, deposits and payments on Starter and Full, reminders, and a checklist for choosing a system'),
