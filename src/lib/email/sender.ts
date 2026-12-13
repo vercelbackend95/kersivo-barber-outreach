@@ -44,10 +44,29 @@ const PERMANENT_RESEND_STATUS_CODES = new Set([400, 403, 422]);
  */
 export function isPermanentEmailDeliveryError(error: unknown): boolean {
   if (!(error instanceof EmailDeliveryError)) return false;
+  // A rejected API key is our configuration, not this email: it must stay retryable.
+  if (isEmailProviderAuthError(error)) return false;
   const response = error.response;
   if (!response || typeof response !== 'object') return false;
   const statusCode = (response as { statusCode?: unknown }).statusCode;
   return typeof statusCode === 'number' && PERMANENT_RESEND_STATUS_CODES.has(statusCode);
+}
+
+/**
+ * Resend rejected our credentials (missing, invalid, revoked or restricted API key), or the key is
+ * not configured at all. Every email fails the same way until RESEND_API_KEY is fixed, so the outbox
+ * keeps these rows queued instead of burning their attempts. Resend reports a revoked key as
+ * 401 `validation_error` "API key is invalid"; older responses used 403.
+ */
+export function isEmailProviderAuthError(error: unknown): boolean {
+  if (!(error instanceof EmailDeliveryError)) return false;
+  if (error.message === 'RESEND_API_KEY is not configured.') return true;
+  const response = error.response;
+  if (!response || typeof response !== 'object') return false;
+  const { statusCode, name, message } = response as { statusCode?: unknown; name?: unknown; message?: unknown };
+  if (statusCode === 401) return true;
+  if (typeof name === 'string' && /api_key/i.test(name)) return true;
+  return typeof message === 'string' && /\bapi key\b/i.test(message);
 }
 
 /** True when Resend can deliver mail (API key present). */
