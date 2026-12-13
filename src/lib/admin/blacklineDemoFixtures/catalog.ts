@@ -74,6 +74,16 @@ function shiftForWeekday(weekday: number) {
   };
 }
 
+/** Shift window per ISO weekday for the booking calendar (Sunday off). */
+function blacklineWeekShiftWindows() {
+  return Object.fromEntries(
+    ALL_WEEKDAYS.map((day) => {
+      const shift = shiftForWeekday(day);
+      return [day, shift.todayIsOnShift ? shift.todayShiftWindow : null];
+    }),
+  );
+}
+
 export function getBlacklineBarbersResponse(now = new Date()) {
   const weekday = londonWeekdayMon1(blacklineDayKey(now));
   const shift = shiftForWeekday(weekday);
@@ -89,6 +99,7 @@ export function getBlacklineBarbersResponse(now = new Date()) {
       serviceIds: [...ALL_SERVICE_IDS],
       isActive: true,
       ...shift,
+      weekShiftWindows: blacklineWeekShiftWindows(),
     })),
   };
 }

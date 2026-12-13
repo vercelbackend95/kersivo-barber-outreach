@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { requireAdminContext, requireAdminPermission } from '../../../lib/admin/auth';
 import { requireAnyPermission } from '../../../lib/admin/rbac/can';
 import { ensureBarberHasAvailabilityRules } from '../../../lib/admin/defaultAvailability';
-import { getTodayInLondon, getTodayScheduleForBarber, getTodayShiftWindowForBarber, isHolidayBlockTitle, withHolidayTodayLabel } from '../../../lib/admin/todayWorkingHours';
+import { getTodayInLondon, getTodayScheduleForBarber, getTodayShiftWindowForBarber, getWeekShiftWindowsForBarber, isHolidayBlockTitle, withHolidayTodayLabel } from '../../../lib/admin/todayWorkingHours';
 import { prisma } from '../../../lib/db/client';
 import { getTimeBlockDelegate } from '../../../lib/db/timeBlocks';
 import { storeAdminAvatar } from '../../../lib/storage/storeAdminAvatar';
@@ -141,24 +141,31 @@ export const GET: APIRoute = async (ctx) => {
     where: { barberId: { in: barbers.map((b) => b.id) } },
     select: { barberId: true, serviceId: true }
   });
-    const todayInLondon = getTodayInLondon();
-  const todayRules = todayInLondon == null
-    ? []
-    : await prisma.availabilityRule.findMany({
-        where: {
-          barberId: { in: barbers.map((barber) => barber.id) },
-          dayOfWeek: todayInLondon
-        },
-        orderBy: [{ barberId: 'asc' }, { startMinutes: 'asc' }],
-        select: {
-          barberId: true,
-          active: true,
-          startMinutes: true,
-          endMinutes: true,
-          breakStartMin: true,
-          breakEndMin: true
-        }
-      });
+  const todayInLondon = getTodayInLondon();
+  // Every weekday's rules: today's drive the roster, the whole week drives the booking
+  // calendar's working hours for whichever day the owner is looking at.
+  const weekRules = await prisma.availabilityRule.findMany({
+    where: {
+      barberId: { in: barbers.map((barber) => barber.id) }
+    },
+    orderBy: [{ barberId: 'asc' }, { dayOfWeek: 'asc' }, { startMinutes: 'asc' }],
+    select: {
+      barberId: true,
+      dayOfWeek: true,
+      active: true,
+      startMinutes: true,
+      endMinutes: true,
+      breakStartMin: true,
+      breakEndMin: true
+    }
+  });
+  const todayRules = todayInLondon == null ? [] : weekRules.filter((rule) => rule.dayOfWeek === todayInLondon);
+  const weekRulesByBarberId = new Map<string, typeof weekRules>();
+  for (const rule of weekRules) {
+    const existing = weekRulesByBarberId.get(rule.barberId);
+    if (existing) existing.push(rule);
+    else weekRulesByBarberId.set(rule.barberId, [rule]);
+  }
 
 
   const serviceIdsByBarber = new Map<string, string[]>();
@@ -217,7 +224,8 @@ export const GET: APIRoute = async (ctx) => {
         isActive: barber.active,
         todayLabel: todaySchedule.todayLabel,
         todayIsOnShift: todaySchedule.todayIsOnShift,
-        todayShiftWindow
+        todayShiftWindow,
+        weekShiftWindows: getWeekShiftWindowsForBarber(weekRulesByBarberId.get(barber.id))
       };
     })
 

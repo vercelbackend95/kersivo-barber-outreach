@@ -689,8 +689,9 @@
     margin-top: 0.75rem;
   }
 
+  /* Room for the calendar header (day, hours, week strip) above the barber columns. */
   .bob-owner__frame {
-    height: 30rem;
+    height: 38rem;
   }
 }
 

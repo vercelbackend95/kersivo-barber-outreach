@@ -10,9 +10,9 @@
   --surface-2: #0d0d0d;
   --surface-3: #141414;
   --surface: var(--surface-1);
-  --border: #24201c;
-  --fg: #fff8ee;
-  --muted: #c9c1b7;
+  --border: #23262e;
+  --fg: #f5f6f8;
+  --muted: #a9b0bd;
 
   position: relative;
   display: grid;

@@ -14,9 +14,9 @@
  * `barber.isActive` as a single source of truth).
  */
 
-import type { TodayShiftWindow } from '../../lib/admin/todayWorkingHours';
+import type { TodayShiftWindow, WeekShiftWindows } from '../../lib/admin/todayWorkingHours';
 
-export type { TodayShiftWindow };
+export type { TodayShiftWindow, WeekShiftWindows };
 
 export type Barber = {
   id: string;
@@ -33,6 +33,8 @@ export type Barber = {
   todayIsOnShift?: boolean | null;
   /** First active availability rule for London calendar today; null if off / no rules. */
   todayShiftWindow?: TodayShiftWindow | null;
+  /** Shift window per ISO weekday (1 = Monday); null when off that day. Drives the booking calendar. */
+  weekShiftWindows?: WeekShiftWindows;
 };
 
 export type ServiceOption = {

@@ -57,6 +57,20 @@ export function getTodayShiftWindowForBarber(rulesForToday?: TodayScheduleRule[]
   };
 }
 
+/** ISO weekday (1 = Monday … 7 = Sunday) → that day's shift window, or null when off. */
+export type WeekShiftWindows = Partial<Record<number, TodayShiftWindow | null>>;
+
+/** Groups a barber's weekly availability rules into one shift window per ISO weekday. */
+export function getWeekShiftWindowsForBarber(
+  rules?: Array<TodayScheduleRule & { dayOfWeek: number }>
+): WeekShiftWindows {
+  const out: WeekShiftWindows = {};
+  for (let day = 1; day <= 7; day += 1) {
+    out[day] = getTodayShiftWindowForBarber((rules ?? []).filter((rule) => rule.dayOfWeek === day));
+  }
+  return out;
+}
+
 export function getTodayScheduleForBarber(rulesForToday?: TodayScheduleRule[]): TodayScheduleSummary {
   if (!rulesForToday || rulesForToday.length === 0) {
     return { todayLabel: 'Off', todayIsOnShift: false };

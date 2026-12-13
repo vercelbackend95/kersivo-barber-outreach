@@ -206,6 +206,7 @@ export default function BobLiveTimeline({ target, barberIds, label, initialMinut
           focusBookingId={focusId}
           scrollContainerRef={scrollRef}
           previewSwipe={false}
+          showHeader={target === 'hero'}
           onBookingClick={() => showToast('Demo diary: open the live demo to manage bookings.')}
           onClientProfileIntercept={() => showToast('Client profiles open in the live demo.')}
         />

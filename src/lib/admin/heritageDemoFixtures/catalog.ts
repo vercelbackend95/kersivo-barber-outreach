@@ -117,6 +117,26 @@ function shiftFor(barber: HeritageBarber, dayKey: string) {
   };
 }
 
+/** Shift window for one barber on a London day: the shop's hours on the barber's days, else null. */
+export function heritageShiftWindowForDay(barber: HeritageBarber, dayKey: string) {
+  const window = heritageTradingWindow(dayKey);
+  if (!window || !barberWorksOn(barber, dayKey)) return null;
+  return { startMinutes: window.openMinute, endMinutes: window.closeMinute, breakStartMin: null, breakEndMin: null };
+}
+
+/** Shift window per ISO weekday (1 = Monday) for the booking calendar. */
+function heritageWeekShiftWindows(barber: HeritageBarber) {
+  const out: Record<number, { startMinutes: number; endMinutes: number; breakStartMin: null; breakEndMin: null } | null> = {};
+  for (let day = 1; day <= 7; day += 1) {
+    const hours = HERITAGE_HOURS[siteWeekday(day)];
+    out[day] =
+      hours && barber.days.includes(siteWeekday(day))
+        ? { startMinutes: hours[0] * 60, endMinutes: hours[1] * 60, breakStartMin: null, breakEndMin: null }
+        : null;
+  }
+  return out;
+}
+
 export function getHeritageBarbersResponse(now = new Date()) {
   const todayKey = blacklineDayKey(now);
   return {
@@ -131,6 +151,7 @@ export function getHeritageBarbersResponse(now = new Date()) {
       serviceIds: [...ALL_SERVICE_IDS],
       isActive: true,
       ...shiftFor(barber, todayKey),
+      weekShiftWindows: heritageWeekShiftWindows(barber),
     })),
   };
 }

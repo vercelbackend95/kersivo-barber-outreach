@@ -682,6 +682,22 @@ type BookingsAdminPanelProps = {
   openCreateOnMount?: boolean;
 };
 
+
+/**
+ * A barber's hours on `selectedDate` for the booking calendar: the weekly rules when the API sends
+ * them, otherwise today's window on today. `undefined` = unknown, `null` = off.
+ */
+function getTimelineShiftWindow(barber: Barber, selectedDate: string, todayDate: string) {
+  const weekday = new Date(`${selectedDate}T12:00:00.000Z`).getUTCDay() || 7;
+  if (barber.weekShiftWindows && weekday in barber.weekShiftWindows) {
+    return barber.weekShiftWindows[weekday] ?? null;
+  }
+  if (selectedDate === todayDate && barber.todayIsOnShift !== undefined) {
+    return barber.todayIsOnShift === false ? null : (barber.todayShiftWindow ?? undefined);
+  }
+  return undefined;
+}
+
 export default function BookingsAdminPanel({
   isActive,
   mode,
@@ -1645,9 +1661,16 @@ export default function BookingsAdminPanel({
   const clearHistoryDateRange = useCallback(() => {
     setHistoryDateRange(null);
   }, []);
-  const timelineNextDayLabel = useMemo(
-    () => formatTimelineDateLabel(addOneLondonCalendarDay(selectedDate)),
-    [selectedDate],
+  /** Calendar columns: each barber with their working hours on the selected day. */
+  const timelineBarbers = useMemo(
+    () =>
+      activeBarbers.map((barber) => ({
+        id: barber.id,
+        name: barber.name,
+        avatarUrl: barber.avatarUrl,
+        shiftWindow: getTimelineShiftWindow(barber, selectedDate, todayLondonDate),
+      })),
+    [activeBarbers, selectedDate, todayLondonDate],
   );
   const goToNextTimelineDay = useCallback(() => {
     setSelectedDate((d) => addOneLondonCalendarDay(d));
@@ -2727,7 +2750,7 @@ export default function BookingsAdminPanel({
                 >
                   <AdminErrorBoundary>
                     <TodayTimeline
-                      barbers={activeBarbers}
+                      barbers={timelineBarbers}
                       bookings={visibleBookings}
                       timeBlocks={timeBlocks}
                       selectedDate={selectedDate}
@@ -2736,7 +2759,7 @@ export default function BookingsAdminPanel({
                       scrollContainerRef={timelineScrollRef}
                       onBookingClick={handleTimelineBookingClick}
                       onGoToNextDay={goToNextTimelineDay}
-                      nextDayShortLabel={timelineNextDayLabel}
+                      onSelectDate={selectBookingDate}
                       allowInitialNowScroll={
                         (showcaseMode ? showcaseNowScrollArmed : isTimelineEnterComplete) && !timelineFocusBookingId
                       }
@@ -2746,17 +2769,6 @@ export default function BookingsAdminPanel({
                       onFocusBookingHandled={handleTimelineFocusBookingHandled}
                       sessionBarberId={sessionBarberId}
                       canManageBookings={canManageBookings}
-                      floatingTopRight={
-                        isMobileViewport ? (
-                          <AdminBookingDatePicker
-                            value={selectedDate}
-                            label={selectedDateLabel}
-                            onChange={selectBookingDate}
-                            className="admin-date-picker-label--floating"
-                            showIcon={false}
-                          />
-                        ) : null
-                      }
                     />
                   </AdminErrorBoundary>
                 </motion.div>
