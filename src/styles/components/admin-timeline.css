@@ -1719,7 +1719,9 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 /* ── Appointment cards ─────────────────────────────────────────────────────── */
 
 .tl-card {
-  --tl-c: var(--tl-card-booked);
+  --tl-c: #6a5cf0;
+  --tl-fill: #dfe5ff;
+  --tl-ink: #16181d;
   --tl-gap: 3px;
   position: absolute;
   z-index: 2;
@@ -1733,45 +1735,43 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   gap: 0.125rem;
   min-height: 0;
   margin: 0;
-  padding: 0.3125rem 0.4375rem 0.3125rem 0.625rem;
+  padding: 0.3125rem 0.4375rem 0.3125rem 0.75rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tl-c) 42%, transparent);
-  border-radius: 10px;
-  background:
-    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tl-c) 22%, transparent), transparent 70%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--tl-c) 30%, #0c0e12) 0%,
-      color-mix(in srgb, var(--tl-c) 19%, #0a0b0e) 100%
-    );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 6px 16px -10px color-mix(in srgb, var(--tl-c) 70%, transparent);
+  border: 0;
+  border-radius: 4px;
+  background: var(--tl-fill);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
   font: inherit;
   text-align: left;
-  color: var(--tl-text);
+  color: var(--tl-ink);
   cursor: pointer;
   transition: transform 140ms var(--tl-ease), box-shadow 140ms ease, filter 140ms ease;
 }
 
+/* Strong colour bar on the left edge, as in the reference. */
 .tl-card::before {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  width: 3px;
+  width: 4px;
   background: var(--tl-c);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--tl-c) 80%, transparent);
 }
+
+/* Vivid pastel fills with a saturated edge; picked per service so the day reads at a glance. */
+.tl-card--c0 { --tl-fill: #fde2e9; --tl-c: #ec4f7c; }
+.tl-card--c1 { --tl-fill: #d3f3f1; --tl-c: #14b3a8; }
+.tl-card--c2 { --tl-fill: #dde3ff; --tl-c: #6b4ff0; }
+.tl-card--c3 { --tl-fill: #ffe6d1; --tl-c: #f07a2a; }
+.tl-card--c4 { --tl-fill: #d7edff; --tl-c: #2b95ef; }
+.tl-card--c5 { --tl-fill: #fff1bf; --tl-c: #e0a800; }
 
 .tl-card:hover {
   z-index: 3;
   transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 12px 26px -12px color-mix(in srgb, var(--tl-c) 75%, transparent);
-  filter: brightness(1.1);
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.85);
+  filter: brightness(1.03);
 }
 
 .tl-card:focus-visible {
@@ -1783,7 +1783,7 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 .tl-card--active {
   z-index: 3;
   box-shadow:
-    0 0 0 2px var(--tl-c),
+    0 0 0 2px #fff,
     0 12px 28px -12px rgba(0, 0, 0, 0.9);
 }
 
@@ -1798,43 +1798,35 @@ button.tl-week-day.is-selected:hover .tl-week-num {
     box-shadow: 0 0 0 2px var(--tl-brand), 0 0 18px 2px color-mix(in srgb, var(--tl-brand) 45%, transparent);
   }
   100% {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
   }
 }
 
-.tl-card--booked { --tl-c: var(--tl-card-booked); }
-.tl-card--arrived { --tl-c: var(--tl-card-arrived); }
-.tl-card--live { --tl-c: var(--tl-card-live); }
-.tl-card--done { --tl-c: var(--tl-card-done); }
-.tl-card--cancelled { --tl-c: var(--tl-card-cancelled); }
-.tl-card--rescheduled { --tl-c: var(--tl-card-rescheduled); }
-.tl-card--pending { --tl-c: var(--tl-card-pending); }
-
 .tl-card--past:not(.tl-card--active):not(:hover) {
-  opacity: 0.74;
+  opacity: 0.82;
 }
 
+/* Cancelled / no-show: grey, hatched, struck through. */
 .tl-card--cancelled {
-  background: repeating-linear-gradient(
-      135deg,
-      rgba(248, 113, 113, 0.07) 0 1px,
-      transparent 1px 7px
-    ),
-    #0e0e10;
+  --tl-fill: #e7e9ee;
+  --tl-c: #9aa1ad;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 7px),
+    var(--tl-fill);
 }
 
-.tl-card--cancelled .tl-card-title {
+.tl-card--cancelled .tl-card-title,
+.tl-card--cancelled .tl-card-time {
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--tl-danger) 60%, transparent);
-  color: var(--tl-text-2);
+  text-decoration-color: rgba(0, 0, 0, 0.45);
+  color: #5d636e;
 }
 
-/* In progress: the brand red with a soft live glow. */
+/* In progress: KERSIVO red ring around the card. */
 .tl-card--live.tl-card--live {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 0 0 1px color-mix(in srgb, var(--tl-brand) 45%, transparent),
-    0 8px 22px -12px color-mix(in srgb, var(--tl-brand) 70%, transparent);
+    0 0 0 2px var(--tl-brand),
+    0 8px 22px -10px color-mix(in srgb, var(--tl-brand) 80%, transparent);
 }
 
 .tl-card-top {
@@ -1847,13 +1839,12 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 
 .tl-card-time {
   overflow: hidden;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: color-mix(in srgb, var(--tl-c) 22%, #ffffff);
+  color: var(--tl-ink);
 }
 
 .tl-card-icons {
@@ -1865,42 +1856,53 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 .tl-card-icon {
   display: inline-grid;
   place-items: center;
-  width: 1rem;
-  height: 1rem;
+  width: 1.0625rem;
+  height: 1.0625rem;
   border-radius: 50%;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 800;
   line-height: 1;
-  color: #0b0b0c;
+  color: #fff;
 }
 
-.tl-card-icon--paid { background: #34d399; }
-.tl-card-icon--ok { background: rgba(255, 255, 255, 0.92); }
-.tl-card-icon--tag { background: var(--tl-warn); }
-.tl-card-icon--cancelled { background: var(--tl-danger); }
+.tl-card-icon--paid { background: #16a34a; }
+.tl-card-icon--ok { background: #16a34a; }
+.tl-card-icon--tag { background: #e5294d; }
+.tl-card-icon--cancelled { background: #6b7280; }
 
 .tl-card-title {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.3;
-  color: var(--tl-text-2);
+  color: #2b2f37;
 }
 
 .tl-card-client {
-  font-weight: 600;
-  color: #fff;
+  font-weight: 500;
+  color: var(--tl-ink);
 }
 
 .tl-card-service,
 .tl-card-dot {
-  color: color-mix(in srgb, var(--tl-c) 30%, #dfe3ea);
+  color: #2b2f37;
+}
+
+.tl-card--sm {
+  gap: 0;
+  padding-block: 0.1875rem;
+}
+
+.tl-card--sm .tl-card-time {
+  font-size: 0.75rem;
 }
 
 .tl-card--sm .tl-card-title {
   -webkit-line-clamp: 1;
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .tl-card--xs {

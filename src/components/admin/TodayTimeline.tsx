@@ -984,6 +984,15 @@ function getCardVariant(effectiveStatus: string, rescheduledAt?: string | null):
   return 'pending';
 }
 
+const CARD_PALETTE_SIZE = 6;
+
+/** Stable colour slot per service, so the same service keeps its colour across days. */
+function paletteIndexFor(key: string): number {
+  let hash = 0;
+  for (let index = 0; index < key.length; index += 1) hash = (hash * 31 + key.charCodeAt(index)) >>> 0;
+  return hash % CARD_PALETTE_SIZE;
+}
+
 type PlacedBooking = {
   booking: TimelineBooking;
   barber: TimelineBarber;
@@ -1293,6 +1302,7 @@ const CalendarCard = memo(function CalendarCard({
   const tags = (booking.clientTags ?? []).map((tag) => tag.trim()).filter(Boolean);
   const duration = end - start;
   const size = duration < 30 ? 'xs' : duration < 45 ? 'sm' : 'md';
+  const colour = paletteIndexFor(booking.service.id || booking.service.name);
   const timeRange = `${formatDayMinute(start)} – ${formatDayMinute(end)}`;
   const slotKey = formatDayMinute(start);
   const style = {
@@ -1310,6 +1320,7 @@ const CalendarCard = memo(function CalendarCard({
         `tl-card--${variant}`,
         `tl-card--${timeState}`,
         `tl-card--${size}`,
+        `tl-card--c${colour}`,
         isActive ? 'tl-card--active' : '',
         isSearchActive ? 'tl-card--match' : '',
       ]
