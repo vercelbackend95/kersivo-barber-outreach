@@ -14,21 +14,21 @@
 .tl,
 .tl-popover,
 .tl-sheet-backdrop {
-  --tl-surface-top: #0d0d0e;
-  --tl-surface-bottom: #080809;
-  --tl-raised-top: #131315;
-  --tl-raised-bottom: #0c0c0d;
+  --tl-surface-top: #0d0f13;
+  --tl-surface-bottom: #08090c;
+  --tl-raised-top: #14171c;
+  --tl-raised-bottom: #0d0f13;
   --tl-line: rgba(255, 255, 255, 0.07);
   --tl-line-strong: rgba(255, 255, 255, 0.12);
-  --tl-hover: rgba(255, 255, 255, 0.03);
-  --tl-text: #f5f1ea;
-  --tl-text-2: #b9b3aa;
-  --tl-text-3: #8d877f;
+  --tl-hover: rgba(255, 255, 255, 0.035);
+  --tl-text: #f5f6f8;
+  --tl-text-2: #b4bac6;
+  --tl-text-3: #80889a;
   --tl-brand: var(--color-brand, #e11d2e);
-  --tl-ok: #4ade80;
-  --tl-warn: #facc15;
-  --tl-violet: #c084fc;
-  --tl-danger: #f87171;
+  --tl-ok: #34d399;
+  --tl-warn: #fbbf24;
+  --tl-violet: #a78bfa;
+  --tl-danger: #fb7185;
   --tl-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tl-time-col: 3.25rem;
   --tl-pin: 28px;
@@ -1164,17 +1164,17 @@
   --tl-gutter: 3.25rem;
   --tl-col-min: 10rem;
   --tl-head-h: 3.5rem;
-  --tl-card-booked: #60a5fa;
+  --tl-card-booked: #4f8cff;
   --tl-card-arrived: var(--tl-warn);
   --tl-card-live: var(--tl-brand);
-  --tl-card-done: var(--tl-ok);
+  --tl-card-done: #2dd4a7;
   --tl-card-cancelled: var(--tl-danger);
-  --tl-card-rescheduled: var(--tl-violet);
+  --tl-card-rescheduled: #9b7bff;
   --tl-card-pending: var(--tl-warn);
   --tl-hatch: repeating-linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.045) 0 1px,
-    transparent 1px 7px
+    rgba(255, 255, 255, 0.04) 0 1px,
+    transparent 1px 8px
   );
   position: relative;
   display: flex;
@@ -1447,7 +1447,10 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.125rem;
   margin: 0;
-  padding: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--tl-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
   list-style: none;
 }
 
@@ -1504,6 +1507,14 @@ button.tl-week-day:hover .tl-week-num {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tl-brand) 70%, transparent);
 }
 
+.tl-week-day.is-selected {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tl-brand) 16%, transparent), transparent);
+}
+
+.tl-week-day.is-selected .tl-week-name {
+  color: var(--tl-text);
+}
+
 .tl-week-day.is-selected .tl-week-num,
 button.tl-week-day.is-selected:hover .tl-week-num {
   background: var(--tl-brand);
@@ -1547,7 +1558,9 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   z-index: 6;
   min-height: var(--tl-head-h);
   border-bottom: 1px solid var(--tl-line);
-  background: linear-gradient(180deg, #0e0e0f 0%, #0b0b0c 100%);
+  background: rgba(11, 12, 16, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .tl-cal-corner {
@@ -1654,10 +1667,11 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 .tl-col {
   position: relative;
   min-width: 0;
-  border-left: 1px solid var(--tl-line);
+  border-left: 1px solid rgba(255, 255, 255, 0.055);
+  background-color: rgba(255, 255, 255, 0.012);
   background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.085) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
   background-size:
     100% calc(60 * var(--tl-ppm)),
     100% calc(15 * var(--tl-ppm));
@@ -1670,7 +1684,7 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   right: 0;
   top: calc(var(--tl-y) * var(--tl-ppm));
   height: calc(var(--tl-h) * var(--tl-ppm));
-  background-color: rgba(255, 255, 255, 0.012);
+  background-color: rgba(3, 4, 6, 0.55);
   background-image: var(--tl-hatch);
   pointer-events: none;
 }
@@ -1721,14 +1735,18 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   margin: 0;
   padding: 0.3125rem 0.4375rem 0.3125rem 0.625rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tl-c) 26%, transparent);
-  border-radius: 8px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--tl-c) 22%, #0f0f11) 0%,
-    color-mix(in srgb, var(--tl-c) 13%, #0c0c0d) 100%
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border: 1px solid color-mix(in srgb, var(--tl-c) 42%, transparent);
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tl-c) 22%, transparent), transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tl-c) 30%, #0c0e12) 0%,
+      color-mix(in srgb, var(--tl-c) 19%, #0a0b0e) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 16px -10px color-mix(in srgb, var(--tl-c) 70%, transparent);
   font: inherit;
   text-align: left;
   color: var(--tl-text);
@@ -1744,14 +1762,16 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   left: 0;
   width: 3px;
   background: var(--tl-c);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tl-c) 80%, transparent);
 }
 
 .tl-card:hover {
   z-index: 3;
+  transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 10px 24px -12px rgba(0, 0, 0, 0.9);
-  filter: brightness(1.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 26px -12px color-mix(in srgb, var(--tl-c) 75%, transparent);
+  filter: brightness(1.1);
 }
 
 .tl-card:focus-visible {
@@ -1790,8 +1810,8 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 .tl-card--rescheduled { --tl-c: var(--tl-card-rescheduled); }
 .tl-card--pending { --tl-c: var(--tl-card-pending); }
 
-.tl-card--past:not(.tl-card--active) {
-  filter: saturate(0.55) brightness(0.82);
+.tl-card--past:not(.tl-card--active):not(:hover) {
+  opacity: 0.74;
 }
 
 .tl-card--cancelled {
@@ -1828,11 +1848,12 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 .tl-card-time {
   overflow: hidden;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--tl-text);
+  color: color-mix(in srgb, var(--tl-c) 22%, #ffffff);
 }
 
 .tl-card-icons {
@@ -1853,8 +1874,8 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   color: #0b0b0c;
 }
 
-.tl-card-icon--paid { background: var(--tl-ok); }
-.tl-card-icon--ok { background: #e5e7eb; }
+.tl-card-icon--paid { background: #34d399; }
+.tl-card-icon--ok { background: rgba(255, 255, 255, 0.92); }
 .tl-card-icon--tag { background: var(--tl-warn); }
 .tl-card-icon--cancelled { background: var(--tl-danger); }
 
@@ -1870,7 +1891,12 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 
 .tl-card-client {
   font-weight: 600;
-  color: var(--tl-text);
+  color: #fff;
+}
+
+.tl-card-service,
+.tl-card-dot {
+  color: color-mix(in srgb, var(--tl-c) 30%, #dfe3ea);
 }
 
 .tl-card--sm .tl-card-title {

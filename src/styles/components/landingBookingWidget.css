@@ -70,9 +70,9 @@
   gap: 0.4rem;
   padding: clamp(1rem, 3vw, 1.5rem);
   border-radius: var(--radius-16);
-  border: 1px solid #24201c;
+  border: 1px solid #23262e;
   background: #141414;
-  color: #fff8ee;
+  color: #f5f6f8;
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
 }
 
@@ -91,7 +91,7 @@
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: #c9c1b7;
+  color: #a9b0bd;
   font-size: 1.35rem;
   cursor: pointer;
 }
@@ -113,7 +113,7 @@
 
 .lbw-lock__body {
   margin: 0 0 0.4rem;
-  color: #c9c1b7;
+  color: #a9b0bd;
 }
 
 .lbw-lock__actions {

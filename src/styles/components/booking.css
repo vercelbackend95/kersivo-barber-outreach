@@ -3607,18 +3607,33 @@
   }
 }
 
+/*
+ * KERSIVO system palette (admin, hub, previews). Cool graphite instead of warm brown-black:
+ * cleaner whites, crisper hairlines and livelier semantic colours. Brand red is unchanged.
+ */
 body.admin-theme-premium-black {
-  --bg: #030303;
-  --fg: #fff8ee;
-  --surface-1: #030303;
-  --surface-2: #0d0d0d;
-  --surface-3: #141414;
+  --bg: #050608;
+  --fg: #f5f6f8;
+  --surface-1: #050608;
+  --surface-2: #101318;
+  --surface-3: #181b22;
   --surface: var(--surface-1);
-  --border: #24201c;
-  --muted: #c9c1b7;
-  --success: #22c55e;
-  --admin-premium-surface-bg: color-mix(in srgb, var(--surface-2) 82%, var(--bg));
-  --admin-premium-surface-border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  --border: #23262e;
+  --muted: #a9b0bd;
+  --success: #34d399;
+  --success-subtle: color-mix(in srgb, #34d399 16%, transparent);
+  --warning: #fbbf24;
+  --warning-subtle: color-mix(in srgb, #fbbf24 16%, transparent);
+  --danger: #fb7185;
+  --danger-subtle: color-mix(in srgb, #fb7185 16%, transparent);
+  --info: #60a5fa;
+  --info-subtle: color-mix(in srgb, #60a5fa 16%, transparent);
+  --purple: #a78bfa;
+  --purple-subtle: color-mix(in srgb, #a78bfa 16%, transparent);
+  --focus: #818cf8;
+  --admin-premium-surface-bg: color-mix(in srgb, var(--surface-2) 86%, var(--bg));
+  --admin-premium-surface-border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  --admin-premium-shadow-inset: 0 1px 0 rgba(255, 255, 255, 0.045) inset;
   background: var(--bg);
   color: var(--fg);
 }
@@ -3641,8 +3656,9 @@ body.admin-theme-premium-black .booking-page-wrap .booking-shell.surface {
   min-height: 100dvh;
   /* Desktop: gap reveals this as an intentional separation channel between rail and workspace */
   background:
-    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--surface-3) 34%, transparent), transparent 32rem),
-    linear-gradient(135deg, var(--bg) 0%, color-mix(in srgb, var(--surface-1) 42%, var(--bg)) 52%, var(--bg) 100%);
+    radial-gradient(60rem 28rem at 12% -6%, color-mix(in srgb, var(--color-brand) 7%, transparent), transparent 70%),
+    radial-gradient(50rem 30rem at 100% 0%, rgba(96, 165, 250, 0.045), transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--surface-2) 30%, var(--bg)) 100%);
   /* Stacking contract: centered modals below chrome; fullscreen sheets/menu above chrome */
   --admin-z-modal-backdrop: 250;
   --admin-z-app-chrome: 260;
