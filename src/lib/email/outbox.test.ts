@@ -27,6 +27,7 @@ vi.mock('./sender', async () => {
   return {
     EmailDeliveryError: actual.EmailDeliveryError,
     isPermanentEmailDeliveryError: actual.isPermanentEmailDeliveryError,
+    isEmailProviderAuthError: actual.isEmailProviderAuthError,
     sendRenderedEmail: (...args: unknown[]) => sendRenderedEmail(...args),
     isEmailDeliveryConfigured: () => isEmailDeliveryConfigured(),
   };
@@ -586,6 +587,102 @@ describe('deliverOutboxEmail', () => {
     );
   });
 
+  describe('rejected Resend API key', () => {
+    const invalidKey = () =>
+      new EmailDeliveryError('Resend returned an error response.', {
+        statusCode: 401,
+        name: 'validation_error',
+        message: 'API key is invalid',
+      });
+
+    function arrange(overrides: Record<string, unknown> = {}) {
+      const row = queuedRow(overrides);
+      findUniqueOutbound
+        .mockResolvedValueOnce(row)
+        .mockResolvedValueOnce(queuedRow({ ...overrides, error: EMAIL_OUTBOX_IN_FLIGHT_ERROR }));
+      updateManyOutbound.mockResolvedValue({ count: 1 });
+      updateOutbound.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({ ...row, ...data }));
+      return row;
+    }
+
+    it('keeps the row QUEUED with backoff and does not alert on early attempts', async () => {
+      arrange();
+      sendRenderedEmail.mockRejectedValue(invalidKey());
+
+      const result = await deliverOutboxEmail('out_1');
+
+      expect(result.status).toBe('queued');
+      expect(captureOpsException).not.toHaveBeenCalled();
+      expect(updateOutbound).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: EmailOutboundStatus.QUEUED,
+            attempts: 1,
+            nextAttemptAt: expect.any(Date),
+            error: expect.stringContaining('API key is invalid'),
+          }),
+        }),
+      );
+    });
+
+    it('stays QUEUED past maxAttempts and alerts once when it reaches maxAttempts', async () => {
+      arrange({ attempts: 5, maxAttempts: 6 });
+      sendRenderedEmail.mockRejectedValue(invalidKey());
+
+      const result = await deliverOutboxEmail('out_1');
+
+      expect(result.status).toBe('queued');
+      expect(captureOpsException).toHaveBeenCalledTimes(1);
+      expect(captureOpsException.mock.calls[0][0].message).toContain('RESEND_API_KEY rejected');
+      expect(updateOutbound).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ status: EmailOutboundStatus.QUEUED, attempts: 6 }),
+        }),
+      );
+    });
+
+    it('does not alert again on later hourly retries', async () => {
+      arrange({ attempts: 9, maxAttempts: 6 });
+      sendRenderedEmail.mockRejectedValue(invalidKey());
+
+      const result = await deliverOutboxEmail('out_1');
+
+      expect(result.status).toBe('queued');
+      expect(captureOpsException).not.toHaveBeenCalled();
+    });
+
+    it('marks FAILED once the row is older than the retry window', async () => {
+      arrange({ attempts: 40, createdAt: new Date(Date.now() - 73 * 60 * 60 * 1000) });
+      sendRenderedEmail.mockRejectedValue(invalidKey());
+
+      const result = await deliverOutboxEmail('out_1');
+
+      expect(result.status).toBe('failed');
+      expect(captureOpsException).toHaveBeenCalledTimes(1);
+      expect(updateOutbound).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ status: EmailOutboundStatus.FAILED, nextAttemptAt: null }),
+        }),
+      );
+    });
+
+    it('treats a 403 "API key is invalid" as retryable, not permanent', async () => {
+      arrange();
+      sendRenderedEmail.mockRejectedValue(
+        new EmailDeliveryError('Resend returned an error response.', {
+          statusCode: 403,
+          name: 'validation_error',
+          message: 'API key is invalid',
+        }),
+      );
+
+      const result = await deliverOutboxEmail('out_1');
+
+      expect(result.status).toBe('queued');
+      expect(captureOpsException).not.toHaveBeenCalled();
+    });
+  });
+
   it('suppresses a legacy queued row to example.com without calling Resend or alerting', async () => {
     const legacy = {
       payload: { to: 'local-domain-search@example.com', subject: 's', html: '<p>x</p>' },
@@ -712,6 +809,34 @@ describe('processDueEmailOutbox', () => {
         take: 25,
       }),
     );
+  });
+
+  it('requeues recent rows that went FAILED because Resend rejected the API key', async () => {
+    findManyOutbound.mockResolvedValue([]);
+    updateManyOutbound.mockResolvedValue({ count: 4 });
+    const now = new Date('2026-12-13T02:00:00Z');
+
+    await processDueEmailOutbox(now);
+
+    expect(updateManyOutbound).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        status: EmailOutboundStatus.FAILED,
+        nextAttemptAt: null,
+        payload: { not: Prisma.DbNull },
+        createdAt: { gte: new Date('2026-12-10T02:00:00Z') },
+        OR: [{ error: { contains: 'API key' } }, { error: { contains: 'RESEND_API_KEY' } }],
+      }),
+      data: { status: EmailOutboundStatus.QUEUED, nextAttemptAt: now },
+    });
+  });
+
+  it('a failing requeue never blocks the drain', async () => {
+    updateManyOutbound.mockRejectedValueOnce(new Error('db down'));
+    findManyOutbound.mockResolvedValue([]);
+
+    const summary = await processDueEmailOutbox(new Date());
+
+    expect(summary.scanned).toBe(0);
   });
 
   it('one row that throws does not block the rest of the drain', async () => {

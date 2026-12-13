@@ -7,11 +7,21 @@ import {
 import { prisma } from '../db/client';
 import { captureOpsException } from '../ops/sentry';
 import { isReservedRecipient, logReservedRecipientSuppressed } from './reservedRecipients';
-import { isEmailDeliveryConfigured, isPermanentEmailDeliveryError, sendRenderedEmail } from './sender';
+import {
+  isEmailDeliveryConfigured,
+  isEmailProviderAuthError,
+  isPermanentEmailDeliveryError,
+  sendRenderedEmail,
+} from './sender';
 
 const DEFAULT_MAX_ATTEMPTS = 6;
 const BASE_BACKOFF_MS = 60_000;
 const MAX_BACKOFF_MS = 60 * 60 * 1000;
+/**
+ * While Resend rejects our API key, rows stay QUEUED and retry hourly instead of failing after
+ * maxAttempts. Past this age they are marked FAILED: a days-old booking email is worse than none.
+ */
+const AUTH_FAILURE_RETRY_WINDOW_MS = 72 * 60 * 60 * 1000;
 
 /** Written on successful CAS claim; cleared when send finishes. Erasure treats this as in-flight. */
 export const EMAIL_OUTBOX_IN_FLIGHT_ERROR = '__IN_FLIGHT__';
@@ -285,10 +295,15 @@ export async function deliverOutboxEmail(id: string): Promise<DeliverOutboxResul
     return { status: 'sent', row: updated };
   } catch (error) {
     // Resend 4xx validation errors (400/403/422) will fail the same way on every retry.
-    const permanent = isPermanentEmailDeliveryError(error);
+    // A rejected API key is not about this email: keep retrying until the key is fixed (or the window ends).
+    const authFailure = isEmailProviderAuthError(error);
+    const permanent = !authFailure && isPermanentEmailDeliveryError(error);
     const message = describeDeliveryError(error);
     const attempts = row.attempts + 1;
-    const exhausted = permanent || attempts >= row.maxAttempts;
+    const createdAt = claimedRow.createdAt instanceof Date ? claimedRow.createdAt : now;
+    const exhausted = authFailure
+      ? now.getTime() - createdAt.getTime() >= AUTH_FAILURE_RETRY_WINDOW_MS
+      : permanent || attempts >= row.maxAttempts;
 
     console.error('[EMAIL] Outbox delivery failed', {
       emailOutboundId: row.id,
@@ -296,6 +311,7 @@ export async function deliverOutboxEmail(id: string): Promise<DeliverOutboxResul
       bookingId: claimedRow.bookingId,
       attempts,
       permanent,
+      authFailure,
       error: message,
     });
 
@@ -313,6 +329,14 @@ export async function deliverOutboxEmail(id: string): Promise<DeliverOutboxResul
     if (exhausted) {
       await alertEmailFailed(updated, message);
       return { status: 'failed', row: updated };
+    }
+
+    if (authFailure && attempts === row.maxAttempts) {
+      // Alert once per row, at the point it would previously have been dropped.
+      await alertEmailFailed(
+        updated,
+        `${message} (RESEND_API_KEY rejected; email stays queued and retries hourly until the key is fixed)`,
+      );
     }
 
     return { status: 'queued', row: updated };
@@ -342,12 +366,40 @@ export type ProcessEmailOutboxResult = {
   skipped: number;
 };
 
+/**
+ * Before rejected API keys stayed retryable, such rows went terminal FAILED after maxAttempts and
+ * were never picked up again. Put recent ones back in the queue so they go out once the key works.
+ * New auth failures never reach FAILED inside the window, so this does not loop.
+ */
+async function requeueRowsDroppedByApiKeyFailure(now: Date): Promise<void> {
+  try {
+    const result = await prisma.emailOutbound.updateMany({
+      where: {
+        status: EmailOutboundStatus.FAILED,
+        nextAttemptAt: null,
+        payload: { not: Prisma.DbNull },
+        createdAt: { gte: new Date(now.getTime() - AUTH_FAILURE_RETRY_WINDOW_MS) },
+        OR: [{ error: { contains: 'API key' } }, { error: { contains: 'RESEND_API_KEY' } }],
+      },
+      data: { status: EmailOutboundStatus.QUEUED, nextAttemptAt: now },
+    });
+    if (result?.count) {
+      console.info('[EMAIL] Requeued outbox rows dropped by an API key failure', { count: result.count });
+    }
+  } catch (error) {
+    console.error('[EMAIL] Requeue of API-key-failed outbox rows failed', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 /** Cron drain: process due QUEUED/FAILED rows with nextAttemptAt <= now. */
 export async function processDueEmailOutbox(
   now: Date = new Date(),
   options?: { limit?: number },
 ): Promise<ProcessEmailOutboxResult> {
   const limit = Math.max(1, Math.min(options?.limit ?? 25, 100));
+  await requeueRowsDroppedByApiKeyFailure(now);
   const due = await prisma.emailOutbound.findMany({
     where: {
       status: { in: [EmailOutboundStatus.QUEUED, EmailOutboundStatus.FAILED] },
