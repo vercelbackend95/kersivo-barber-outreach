@@ -65,9 +65,13 @@ describe('/barbershop-software (the KERSIVO story)', () => {
     expect(all).not.toMatch(/unlimited/i);
   });
 
-  it('tells the story in six acts, each with its own H2', () => {
-    expect(KBS_ACTS.map((a) => a.id)).toEqual(['direct', 'website', 'booking', 'reminders', 'diary', 'numbers']);
+  it('tells the story in seven acts, each with its own H2', () => {
+    expect(KBS_ACTS.map((a) => a.id)).toEqual(['direct', 'website', 'booking', 'reminders', 'diary', 'numbers', 'price']);
     expect(page).toContain('<h2 id={`kbs-act-${a.id}`}');
+    // Real product shots exist on disk.
+    for (const f of ['site-desktop', 'site-desktop-960', 'site-mobile', 'book-mobile', 'admin-dashboard', 'admin-reports', 'admin-team']) {
+      expect(() => read(`../../../public/landing/barbershop-software/${f}.webp`)).not.toThrow();
+    }
   });
 
   it('mirrors the visible FAQ in FAQPage JSON-LD and joins the shared software entity', () => {

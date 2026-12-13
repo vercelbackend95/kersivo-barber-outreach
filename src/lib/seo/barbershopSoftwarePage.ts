@@ -32,6 +32,7 @@ export const KBS_HERO = {
   eyebrow: 'KERSIVO presents',
   titleLines: ['Barbershop software', 'starring your shop.'],
   lead: 'Your own website, online booking and the owner dashboard. One flat price per location.',
+  chips: [`${PRICE}/month per location`, 'No per-barber fees', 'No app for clients to download'],
   primary: offer.cta.primary,
   secondary: 'Watch the story',
 } as const;
@@ -54,7 +55,7 @@ export const KBS_FACTS: readonly KbsFact[] = [
 /* ---------- The story: six acts, each one pinned scene ---------- */
 
 export type KbsAct = {
-  id: 'direct' | 'website' | 'booking' | 'reminders' | 'diary' | 'numbers';
+  id: 'direct' | 'website' | 'booking' | 'reminders' | 'diary' | 'numbers' | 'price';
   index: string;
   label: string;
   title: string;
@@ -106,13 +107,24 @@ export const KBS_ACTS: readonly KbsAct[] = [
     index: '06',
     label: 'The numbers',
     title: 'Know how the week went.',
-    body: 'Bookings, utilisation and no-shows, each against the week before.',
+    body: 'Booking value, utilisation and no-shows, each against the period before. Every barber on the same chart.',
     link: { href: '/barbershop-reports', label: 'Barbershop reports' },
+  },
+  {
+    id: 'price',
+    index: '07',
+    label: 'The price',
+    title: `Add a barber. Still ${PRICE}.`,
+    body: 'One flat price per location, with no per-barber fees and no setup fee.',
+    link: { href: '/pricing#plan', label: 'See Full KERSIVO pricing' },
   },
 ];
 
+/** Captions under the real product shots: every screen is the fictional demo shop. */
+export const KBS_DEMO_NOTE = `Real KERSIVO screens. ${offer.demo.fictional}`;
+
 /** Shown under the numbers scene: the figures are the demo shop’s, not a customer’s. */
-export const KBS_NUMBERS_NOTE = `Illustrative figures. ${offer.demo.fictional}`;
+export const KBS_NUMBERS_NOTE = `Figures from the demo dashboard. ${offer.demo.fictional}`;
 
 /* ---------- Statement ---------- */
 

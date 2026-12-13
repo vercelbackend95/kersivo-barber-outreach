@@ -1,9 +1,10 @@
 ---
 /*
  * /barbershop-software — the KERSIVO story, told as a film on scroll (GSAP + ScrollTrigger).
- * Six acts, each one pinned scene on wider screens. Every word a search engine or assistant needs is
- * in the server HTML in its final state; motion only decorates it. Without JavaScript, or with
- * prefers-reduced-motion, every scene renders composed and nothing pins.
+ * Opening shot: the product set (website, phone, dashboard) and a camera push-in. Seven acts, each one
+ * pinned scene on wider screens, shot on real KERSIVO screens of the fictional Heritage Grooming demo shop.
+ * Every word a search engine or assistant needs is in the server HTML in its final state; motion only
+ * decorates it. Without JavaScript, or with prefers-reduced-motion, every scene renders composed and nothing pins.
  */
 import LandingLayout from '@/layouts/LandingLayout.astro';
 import Footer50 from '@/components/footer50.astro';
@@ -22,6 +23,7 @@ import {
   KBS_CLOSE_NOTE,
   KBS_CLOSE_STARTER,
   KBS_CLOSE_TITLE,
+  KBS_DEMO_NOTE,
   KBS_DESCRIPTION,
   KBS_FACTS,
   KBS_FAQ_TITLE,
@@ -38,28 +40,19 @@ import '@/styles/components/barbershop-software.css';
 
 const currentYear = new Date().getFullYear();
 const statementWords = KBS_STATEMENT.split(' ');
-const act = (id: (typeof KBS_ACTS)[number]['id']) => KBS_ACTS.find((a) => a.id === id)!;
+const IMG = '/landing/barbershop-software';
+const HG = '/demo/heritage-grooming/assets/img';
 
-// Scene props (decorative, aria-hidden). The shop is a placeholder; the diary is illustrative.
+// Scene props (decorative, aria-hidden).
 const DMS = ['Got anything at 3?', 'Can I move to Saturday?', 'Is Kit in tomorrow?', 'Missed call · 2'];
-const SERVICES = [
-  { name: 'Skin fade', time: '45 min' },
-  { name: 'Beard trim', time: '20 min' },
-  { name: 'Cut & beard', time: '60 min' },
+const CHAIRS = [
+  'work-arthur-fade',
+  'work-kit-scissors',
+  'work-rafi-beard',
+  'work-arthur-mirror',
+  'work-kit-clipper-comb',
+  'work-rafi-neckline',
 ];
-const BARBERS = ['Kit', 'Arthur', 'Rafi'];
-const TIMES = ['10:00', '11:15', '12:30', '14:30', '15:45', '17:00'];
-const DIARY = [
-  { col: 0, start: 0, len: 2, label: 'Skin fade' },
-  { col: 0, start: 3, len: 1, label: 'Beard trim' },
-  { col: 0, start: 5, len: 2, label: 'Cut & beard' },
-  { col: 1, start: 1, len: 2, label: 'Skin fade' },
-  { col: 1, start: 4, len: 2, label: 'Kids cut' },
-  { col: 2, start: 0, len: 1, label: 'Beard trim' },
-  { col: 2, start: 2, len: 2, label: 'Skin fade' },
-  { col: 2, start: 5, len: 1, label: 'Line up' },
-];
-const SPARK = 'M0,46 C20,40 34,44 52,34 C70,24 86,30 104,22 C122,14 140,20 158,12 C176,6 190,8 200,4';
 ---
 
 <LandingLayout
@@ -88,28 +81,56 @@ const SPARK = 'M0,46 C20,40 34,44 52,34 C70,24 86,30 104,22 C122,14 140,20 158,1
       <span class="kbs-hud__bar"><span data-kbs-hud-bar></span></span>
     </div>
 
-    <!-- Opening titles -->
+    <!-- Opening shot: titles over the product set; the camera pushes in on scroll -->
     <section class="kbs-hero" aria-labelledby="kbs-hero-title" data-kbs-hero>
-      <span class="kbs-hero__bar kbs-hero__bar--top" aria-hidden="true" data-kbs-letterbox></span>
-      <span class="kbs-hero__bar kbs-hero__bar--bottom" aria-hidden="true" data-kbs-letterbox></span>
-      <span class="kbs-hero__light" aria-hidden="true" data-kbs-light></span>
-      <span class="kbs-grain" aria-hidden="true"></span>
-      <div class="kbs-wrap kbs-hero__inner" data-kbs-hero-inner>
-        <p class="kbs-eyebrow" data-kbs-enter><i aria-hidden="true"></i>{KBS_HERO.eyebrow}</p>
-        <h1 id="kbs-hero-title" class="kbs-hero__title">
-          {KBS_HERO.titleLines.map((line, i) => (
-            <span class="kbs-hero__line">
-              <span class:list={['kbs-hero__line-inner', { 'kbs-red': i === 1 }]} data-kbs-rise>{line}</span>
-            </span>
-          ))}
-        </h1>
-        <p class="kbs-hero__lead" data-kbs-enter>{KBS_HERO.lead}</p>
-        <div class="kbs-actions" data-kbs-enter>
-          <a class="btn btn--primary kbs-btn" href={FREE_PREVIEW_CTA_HREF} data-track="build_preview_click">
-            {KBS_HERO.primary}
-            <span class="kbs-btn__arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="kbs-link" href="#story">{KBS_HERO.secondary} <span aria-hidden="true">↓</span></a>
+      <div class="kbs-hero__pin" data-kbs-hero-pin>
+        <span class="kbs-hero__bar kbs-hero__bar--top" aria-hidden="true" data-kbs-letterbox></span>
+        <span class="kbs-hero__bar kbs-hero__bar--bottom" aria-hidden="true" data-kbs-letterbox></span>
+        <span class="kbs-hero__light" aria-hidden="true" data-kbs-light></span>
+        <span class="kbs-grain" aria-hidden="true"></span>
+
+        <div class="kbs-wrap kbs-hero__inner" data-kbs-hero-inner>
+          <p class="kbs-eyebrow" data-kbs-enter><i aria-hidden="true"></i>{KBS_HERO.eyebrow}</p>
+          <h1 id="kbs-hero-title" class="kbs-hero__title">
+            {KBS_HERO.titleLines.map((line, i) => (
+              <span class="kbs-hero__line">
+                <span class:list={['kbs-hero__line-inner', { 'kbs-red': i === 1 }]} data-kbs-rise>{line}</span>
+              </span>
+            ))}
+          </h1>
+          <p class="kbs-hero__lead" data-kbs-enter>{KBS_HERO.lead}</p>
+          <div class="kbs-actions" data-kbs-enter>
+            <a class="btn btn--primary kbs-btn" href={FREE_PREVIEW_CTA_HREF} data-track="build_preview_click">
+              {KBS_HERO.primary}
+              <span class="kbs-btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="kbs-link" href="#story">{KBS_HERO.secondary} <span aria-hidden="true">↓</span></a>
+          </div>
+          <ul class="kbs-hero__chips" data-kbs-enter>
+            {KBS_HERO.chips.map((chip) => <li>{chip}</li>)}
+          </ul>
+        </div>
+
+        <div class="kbs-set" aria-hidden="true" data-kbs-set>
+          <div class="kbs-set__browser kbs-frame" data-kbs-set-browser>
+            <div class="kbs-frame__bar"><span class="kbs-frame__dots"><i></i><i></i><i></i></span><span class="kbs-frame__url">yourbarbershop.co.uk</span></div>
+            <img
+              src={`${IMG}/site-desktop.webp`}
+              srcset={`${IMG}/site-desktop-960.webp 960w, ${IMG}/site-desktop.webp 1600w`}
+              sizes="(max-width: 900px) 92vw, 960px"
+              width="1600"
+              height="950"
+              alt=""
+              fetchpriority="high"
+              decoding="async"
+            />
+          </div>
+          <div class="kbs-set__dash kbs-frame" data-kbs-set-dash>
+            <img src={`${IMG}/admin-reports.webp`} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="kbs-set__phone kbs-device" data-kbs-set-phone>
+            <img src={`${IMG}/site-mobile.webp`} width="780" height="1608" alt="" loading="lazy" decoding="async" />
+          </div>
         </div>
       </div>
     </section>
@@ -135,20 +156,26 @@ const SPARK = 'M0,46 C20,40 34,44 52,34 C70,24 86,30 104,22 C122,14 140,20 158,1
       </div>
     </section>
 
-    <!-- The story: six acts -->
+    <!-- The story: seven acts -->
     <div class="kbs-story" id="story" data-kbs-story>
       {KBS_ACTS.map((a) => (
         <section class={`kbs-act kbs-act--${a.id}`} id={`act-${a.id}`} aria-labelledby={`kbs-act-${a.id}`} data-kbs-act={a.id} data-kbs-act-label={`Act ${a.index} · ${a.label}`}>
           <div class="kbs-act__pin" data-kbs-pin>
+            <span class="kbs-act__ghost" aria-hidden="true" data-kbs-ghost>{a.index}</span>
             <div class="kbs-wrap kbs-act__grid">
               <div class="kbs-act__copy" data-kbs-copy>
-                <p class="kbs-act__meta"><span class="kbs-act__num">Act {a.index}</span><span>{a.label}</span></p>
-                <h2 id={`kbs-act-${a.id}`} class="kbs-act__title">{a.title}</h2>
-                <p class="kbs-act__body">{a.body}</p>
+                <p class="kbs-act__meta" data-kbs-meta><span class="kbs-act__num">Act {a.index}</span><span>{a.label}</span></p>
+                <h2 id={`kbs-act-${a.id}`} class="kbs-act__title">
+                  {a.title.split(' ').map((word) => (
+                    <span class="kbs-w"><span class="kbs-w__in" data-kbs-word-in>{word}</span></span>
+                  ))}
+                </h2>
+                <p class="kbs-act__body" data-kbs-fade>{a.body}</p>
                 {a.link && (
-                  <a class="kbs-link kbs-act__link" href={a.link.href}>{a.link.label} <span aria-hidden="true">→</span></a>
+                  <a class="kbs-link kbs-act__link" href={a.link.href} data-kbs-fade>{a.link.label} <span aria-hidden="true">→</span></a>
                 )}
-                {a.id === 'numbers' && <p class="kbs-note kbs-act__note">{KBS_NUMBERS_NOTE}</p>}
+                {a.id === 'numbers' && <p class="kbs-note kbs-act__note" data-kbs-fade>{KBS_NUMBERS_NOTE}</p>}
+                {(a.id === 'website' || a.id === 'diary') && <p class="kbs-note kbs-act__note" data-kbs-fade>{KBS_DEMO_NOTE}</p>}
               </div>
 
               <div class="kbs-stage" aria-hidden="true" data-kbs-stage>
@@ -156,9 +183,12 @@ const SPARK = 'M0,46 C20,40 34,44 52,34 C70,24 86,30 104,22 C122,14 140,20 158,1
 
                 {a.id === 'direct' && (
                   <div class="kbs-sc-direct">
-                    <ul class="kbs-dms">
-                      {DMS.map((dm, i) => <li class:list={['kbs-dm', { 'kbs-dm--call': i === DMS.length - 1 }]} data-kbs-dm>{dm}</li>)}
-                    </ul>
+                    <div class="kbs-device kbs-device--sm" data-kbs-dm-phone>
+                      <ul class="kbs-dms">
+                        {DMS.map((dm, i) => <li class:list={['kbs-dm', { 'kbs-dm--call': i === DMS.length - 1 }]} data-kbs-dm>{dm}</li>)}
+                      </ul>
+                      <img class="kbs-device__shot" src={`${IMG}/site-mobile.webp`} width="780" height="1608" alt="" loading="lazy" decoding="async" data-kbs-dm-site />
+                    </div>
                     <div class="kbs-booklink" data-kbs-booklink>
                       <span class="kbs-booklink__dot"></span>
                       <span class="kbs-booklink__text">yourbarbershop.co.uk<b>/book</b></span>
@@ -168,58 +198,33 @@ const SPARK = 'M0,46 C20,40 34,44 52,34 C70,24 86,30 104,22 C122,14 140,20 158,1
                 )}
 
                 {a.id === 'website' && (
-                  <div class="kbs-browser" data-kbs-browser>
-                    <div class="kbs-browser__bar">
-                      <span class="kbs-browser__dots"><i></i><i></i><i></i></span>
-                      <span class="kbs-browser__url"><span class="kbs-browser__lock"></span><span class="kbs-browser__type" data-kbs-type>yourbarbershop.co.uk</span><span class="kbs-browser__caret"></span></span>
+                  <div class="kbs-frame kbs-frame--site" data-kbs-browser>
+                    <div class="kbs-frame__bar">
+                      <span class="kbs-frame__dots"><i></i><i></i><i></i></span>
+                      <span class="kbs-frame__url"><span class="kbs-frame__lock"></span><span class="kbs-frame__type" data-kbs-type>yourbarbershop.co.uk</span><span class="kbs-frame__caret"></span></span>
                     </div>
-                    <div class="kbs-site">
-                      <div class="kbs-site__nav" data-kbs-site><span class="kbs-site__logo">YOUR SHOP</span><span class="kbs-site__links"><i></i><i></i><i></i></span></div>
-                      <div class="kbs-site__hero" data-kbs-site>
-                        <span class="kbs-site__kicker">Barbers since day one</span>
-                        <span class="kbs-site__title">Sharp cuts.<br />Booked online.</span>
-                        <span class="kbs-site__cta">Book now</span>
-                      </div>
-                      <ul class="kbs-site__services">
-                        {SERVICES.map((s) => <li data-kbs-site><span>{s.name}</span><small>{s.time}</small></li>)}
-                      </ul>
+                    <div class="kbs-frame__view">
+                      <img src={`${IMG}/site-desktop.webp`} width="1600" height="950" alt="" loading="lazy" decoding="async" data-kbs-kenburns />
                     </div>
                   </div>
                 )}
 
                 {a.id === 'booking' && (
-                  <div class="kbs-phone" data-kbs-phone>
-                    <div class="kbs-phone__notch"></div>
-                    <div class="kbs-phone__steps"><i data-kbs-step-dot></i><i data-kbs-step-dot></i><i data-kbs-step-dot></i><i data-kbs-step-dot></i></div>
-                    <div class="kbs-phone__screens">
-                      <div class="kbs-screen" data-kbs-screen>
-                        <p class="kbs-screen__h">Choose a service</p>
-                        {SERVICES.map((s, i) => <p class:list={['kbs-row', { 'is-pick': i === 0 }]}><span>{s.name}</span><small>{s.time}</small></p>)}
-                      </div>
-                      <div class="kbs-screen" data-kbs-screen>
-                        <p class="kbs-screen__h">Choose a barber</p>
-                        <div class="kbs-barbers">
-                          {BARBERS.map((b, i) => <span class:list={['kbs-barber', { 'is-pick': i === 0 }]}><i>{b[0]}</i>{b}</span>)}
-                        </div>
-                      </div>
-                      <div class="kbs-screen" data-kbs-screen>
-                        <p class="kbs-screen__h">Saturday</p>
-                        <div class="kbs-times">
-                          {TIMES.map((t) => <span class:list={['kbs-time', { 'is-pick': t === '14:30' }]}>{t}</span>)}
-                        </div>
-                      </div>
-                      <div class="kbs-screen kbs-screen--done" data-kbs-screen>
-                        <svg class="kbs-check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" pathLength="1"></circle><path d="M15 27l7 7 15-16" pathLength="1"></path></svg>
-                        <p class="kbs-screen__h">You’re booked</p>
-                        <p class="kbs-screen__sub">Skin fade with Kit<br />Saturday, 14:30</p>
-                        <span class="kbs-chip">Deposit paid</span>
-                      </div>
+                  <div class="kbs-sc-booking">
+                    <div class="kbs-device" data-kbs-phone>
+                      <div class="kbs-device__scroll"><img src={`${IMG}/book-mobile.webp`} width="780" height="1688" alt="" loading="lazy" decoding="async" data-kbs-phone-scroll /></div>
                     </div>
+                    <ul class="kbs-toasts">
+                      <li class="kbs-toast" data-kbs-toast><b>1</b>Service and barber</li>
+                      <li class="kbs-toast" data-kbs-toast><b>2</b>Day and time</li>
+                      <li class="kbs-toast" data-kbs-toast><b>3</b>Deposit, if you ask for one</li>
+                      <li class="kbs-toast kbs-toast--ok" data-kbs-toast><b>✓</b>Booked</li>
+                    </ul>
                   </div>
                 )}
 
                 {a.id === 'reminders' && (
-                  <div class="kbs-lock">
+                  <div class="kbs-lock" style={`--wall:url(${HG}/room-1600.webp)`}>
                     <p class="kbs-lock__time">09:41</p>
                     <p class="kbs-lock__date">Friday</p>
                     <ul class="kbs-notes">
@@ -231,34 +236,41 @@ const SPARK = 'M0,46 C20,40 34,44 52,34 C70,24 86,30 104,22 C122,14 140,20 158,1
                 )}
 
                 {a.id === 'diary' && (
-                  <div class="kbs-diary" data-kbs-diary>
-                    <div class="kbs-diary__head">
-                      <span>Today</span>
-                      {BARBERS.map((b) => <span>{b}</span>)}
+                  <div class="kbs-shot">
+                    <div class="kbs-frame kbs-frame--app" data-kbs-app>
+                      <img src={`${IMG}/admin-dashboard.webp`} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+                      <span class="kbs-spot" data-kbs-spot style="--x:22%;--y:14%;--w:66%;--h:9%"></span>
                     </div>
-                    <div class="kbs-diary__body">
-                      <div class="kbs-diary__times">{TIMES.concat(['18:15']).map((t) => <span>{t}</span>)}</div>
-                      {BARBERS.map((_, col) => (
-                        <div class="kbs-diary__col">
-                          {DIARY.filter((d) => d.col === col).map((d) => (
-                            <span class="kbs-slot" style={`--s:${d.start};--l:${d.len}`} data-kbs-slot>{d.label}</span>
-                          ))}
-                        </div>
-                      ))}
-                      <span class="kbs-diary__now" data-kbs-now></span>
+                    <div class="kbs-frame kbs-frame--app kbs-shot__back" data-kbs-app-back>
+                      <img src={`${IMG}/admin-team.webp`} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
                     </div>
+                    <span class="kbs-callout" style="--cx:4%;--cy:8%" data-kbs-callout><i></i>Live counts for today</span>
+                    <span class="kbs-callout" style="--cx:46%;--cy:86%" data-kbs-callout><i></i>Every barber’s timeline</span>
                   </div>
                 )}
 
                 {a.id === 'numbers' && (
-                  <div class="kbs-dash">
-                    <div class="kbs-kpi" data-kbs-kpi><span>Bookings</span><b data-kbs-count="142">142</b><small class="is-good">+8.4% vs last week</small></div>
-                    <div class="kbs-kpi" data-kbs-kpi><span>Utilisation</span><b data-kbs-count="72" data-kbs-suffix="%">72%</b><small class="is-good">+6.2 pts</small></div>
-                    <div class="kbs-kpi" data-kbs-kpi><span>No-shows</span><b data-kbs-count="3" data-kbs-suffix="%">3%</b><small class="is-good">−1.1 pts</small></div>
-                    <div class="kbs-kpi kbs-kpi--chart" data-kbs-kpi>
-                      <span>This week</span>
-                      <svg viewBox="0 0 200 50" preserveAspectRatio="none"><path class="kbs-spark__area" d={`${SPARK} L200,50 L0,50 Z`}></path><path class="kbs-spark" d={SPARK} pathLength="1" data-kbs-spark></path></svg>
+                  <div class="kbs-shot">
+                    <div class="kbs-frame kbs-frame--app" data-kbs-app>
+                      <img src={`${IMG}/admin-reports.webp`} width="1600" height="1000" alt="" loading="lazy" decoding="async" data-kbs-zoom />
                     </div>
+                    <span class="kbs-callout" style="--cx:6%;--cy:12%" data-kbs-callout><i></i>Against the period before</span>
+                    <span class="kbs-callout" style="--cx:52%;--cy:84%" data-kbs-callout><i></i>Barbers on the same chart</span>
+                  </div>
+                )}
+
+                {a.id === 'price' && (
+                  <div class="kbs-price">
+                    <p class="kbs-price__tag"><span class="kbs-price__cur">£</span><b>39</b><small>per month<br />per location</small></p>
+                    <ul class="kbs-chairs">
+                      {CHAIRS.map((c, i) => (
+                        <li class="kbs-chair" data-kbs-chair>
+                          <img src={`${HG}/${c}-500.webp`} width="500" height="670" alt="" loading="lazy" decoding="async" />
+                          <span>Barber {i + 1}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p class="kbs-price__meter"><span data-kbs-chair-count>6</span> barbers · <b>+£0</b> per barber</p>
                   </div>
                 )}
               </div>

@@ -31,3 +31,11 @@ The FAQ answers the AI Overview's questions (what it is, cost, best for an indep
 The homepage title also targets the term (`KERSIVO: Barbershop Software & Barber Booking System UK`). Watch Search
 Console for both URLs on "barbershop software"; if they split impressions, move the homepage title towards the brand
 and "barber booking system".
+
+## Polish pass (13 Dec 2026)
+- Real product shots of the fictional Heritage Grooming demo replace the wireframe mockups
+  (`public/landing/barbershop-software/*.webp`, captured from the local demo with Playwright, ~30–95 KB each).
+- Opening shot: product set (website, dashboard, phone) under the title; on wide screens the hero pins and the camera pushes in.
+- Act titles reveal word by word; a giant outlined act number drifts behind each scene.
+- New Act 07 "Add a barber. Still £39." (no per-barber fees): six barbers join while the price stays put.
+- Screens carry "Real KERSIVO screens. Heritage Grooming is a fictional demonstration shop."
