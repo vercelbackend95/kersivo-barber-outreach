@@ -39,3 +39,14 @@ and "barber booking system".
 - Act titles reveal word by word; a giant outlined act number drifts behind each scene.
 - New Act 07 "Add a barber. Still £39." (no per-barber fees): six barbers join while the price stays put.
 - Screens carry "Real KERSIVO screens. Heritage Grooming is a fictional demonstration shop."
+
+## Round 3 (13 Dec 2026): the theatre opening
+
+Visual and motion only. Title, meta description, H1 text, canonical and JSON-LD are unchanged (SEO title freeze).
+
+- **Opening**: black screen with the H1 alone, centred; two angled curtain panels part along a diagonal (red edge line) and reveal the set. The H1 stays plain server HTML; the curtain only renders while the opening plays (`.kbs-hero.is-playing`), never without JS or under reduced motion.
+- **The set**: a generic laptop on a cut stump (procedural render, `stump.webp` / `stump-1200.webp`) with a KERSIVO booking phone leaning beside it. The lid opens and the screen powers on. Sizes follow `--lw` so the stump shows above the fold at 1440×900.
+- **Laptop film** (rebuild of the `/barbershop-reports` stage idea): real demo screens (`screen-dashboard/team/reports/sales.webp`), cursor clicks the menu, focus ring, tag, slow camera push. Screenshots, no iframe. Runs only while in view; "Pause the screen" button (`aria-pressed`) for WCAG 2.2.2.
+- **Act 04**: three loose iPhones (frame from the `/barbershop-online-booking` phone), lock screens on the demo shop photos, notifications land with a spring and each phone buzzes.
+- **Act 07**: one gold barbershop card: £39 per month per location, barber counter 1→6 with "+£0 per barber", and the delivery promise (`offer.billing.refund`, wording unchanged). Shine sweeps, tilts towards the pointer on fine pointers.
+- **Acts flow**: each act has a scrubbed approach while it scrolls in, then the pinned scene, then a soft exit (dim and step back). Lenis smooth scroll drives ScrollTrigger from the GSAP ticker; skipped under reduced motion.
