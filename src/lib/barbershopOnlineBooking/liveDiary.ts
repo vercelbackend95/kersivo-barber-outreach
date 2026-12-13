@@ -11,6 +11,7 @@
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
 import type { TimelineBooking } from '@/components/admin/TodayTimeline';
+import { heritageShiftWindowForDay } from '@/lib/admin/heritageDemoFixtures/catalog';
 import { getHeritageBookingsForDayKey } from '@/lib/admin/heritageDemoFixtures/schedule';
 import { HERITAGE_BARBERS } from '@/lib/demo/heritage/data';
 import { landingDemoClientAvatarForSeed } from '@/lib/landing/landingDemoAssets';
@@ -18,7 +19,13 @@ import { EXAMPLE_CLOCK, EXAMPLE_DAY_KEY } from './availabilityExample';
 
 export const LIVE_DIARY_TZ = 'Europe/London';
 
-export type LiveDiaryBarber = { id: string; name: string; avatarUrl?: string | null };
+export type LiveDiaryBarber = {
+  id: string;
+  name: string;
+  avatarUrl?: string | null;
+  /** Working hours on the demo weekday (null = off), shown in the calendar column header. */
+  shiftWindow?: { startMinutes: number; endMinutes: number; breakStartMin?: number | null; breakEndMin?: number | null } | null;
+};
 
 export type LiveDiary = {
   selectedDate: string;
@@ -56,6 +63,7 @@ export function buildLiveDiary(options: { barberIds?: string[]; now?: Date } = {
     id: barber.id,
     name: barber.name,
     avatarUrl: barber.avatarSrc,
+    shiftWindow: heritageShiftWindowForDay(barber, EXAMPLE_DAY_KEY),
   }));
   const ids = new Set(barbers.map((barber) => barber.id));
 

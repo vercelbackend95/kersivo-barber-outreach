@@ -11,6 +11,14 @@ const now = new Date().toISOString();
 const DEMO_SHIFT_START_MIN = 9 * 60;
 const DEMO_SHIFT_END_MIN = 19 * 60;
 
+/** Booking calendar hours per ISO weekday: the demo diary has bookings every day, so 09:00–19:00 daily. */
+const DEMO_WEEK_SHIFT_WINDOWS = Object.fromEntries(
+  ALL_WEEKDAYS.map((day) => [
+    day,
+    { startMinutes: DEMO_SHIFT_START_MIN, endMinutes: DEMO_SHIFT_END_MIN, breakStartMin: null, breakEndMin: null },
+  ]),
+);
+
 export const demoBarbersResponse = {
   barbers: [
     {
@@ -39,6 +47,7 @@ export const demoBarbersResponse = {
         breakStartMin: null,
         breakEndMin: null,
       },
+      weekShiftWindows: DEMO_WEEK_SHIFT_WINDOWS,
     },
     {
       id: DEMO_BARBER_IDS.alex,
@@ -67,6 +76,7 @@ export const demoBarbersResponse = {
         breakStartMin: null,
         breakEndMin: null,
       },
+      weekShiftWindows: DEMO_WEEK_SHIFT_WINDOWS,
     },
     {
       id: DEMO_BARBER_IDS.sam,
@@ -93,6 +103,7 @@ export const demoBarbersResponse = {
         breakStartMin: null,
         breakEndMin: null,
       },
+      weekShiftWindows: DEMO_WEEK_SHIFT_WINDOWS,
     },
     {
       id: DEMO_BARBER_IDS.marcus,
@@ -122,6 +133,7 @@ export const demoBarbersResponse = {
         breakStartMin: null,
         breakEndMin: null,
       },
+      weekShiftWindows: DEMO_WEEK_SHIFT_WINDOWS,
     },
   ],
 };

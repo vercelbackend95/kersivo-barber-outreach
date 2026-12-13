@@ -10,7 +10,7 @@ import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 import type { TimelineBooking } from '@/components/admin/TodayTimeline';
 import { DEMO_DAY_TZ } from '@/lib/admin/demoFixtures/daySchedule';
 import { blacklineDayKey } from '@/lib/admin/blacklineDemoFixtures/time';
-import { heritageTradingWindow } from '@/lib/admin/heritageDemoFixtures/catalog';
+import { heritageShiftWindowForDay, heritageTradingWindow } from '@/lib/admin/heritageDemoFixtures/catalog';
 import { getHeritageBookingsForDayKey } from '@/lib/admin/heritageDemoFixtures/schedule';
 import { HERITAGE_BARBERS } from '@/lib/demo/heritage/data';
 import { landingDemoClientAvatarForSeed } from '@/lib/landing/landingDemoAssets';
@@ -20,6 +20,8 @@ export type LandingBarber = {
   id: string;
   name: string;
   avatarUrl?: string | null;
+  /** Working hours on the shown day (null = off), for the booking calendar's columns. */
+  shiftWindow?: { startMinutes: number; endMinutes: number; breakStartMin?: number | null; breakEndMin?: number | null } | null;
 };
 
 type LandingTimeBlock = {
@@ -142,8 +144,11 @@ export function getLandingTimelineData(
   selectedDate: string;
 } {
   // Always use fixture barbers — never Neon — so landing matches the Heritage Grooming dashboard.
-  const barbers = FIXTURE_BARBERS;
   const selectedDate = heritageTradingDayKey(now);
+  const barbers: LandingBarber[] = FIXTURE_BARBERS.map((barber) => {
+    const source = HERITAGE_BARBERS.find((row) => row.id === barber.id);
+    return { ...barber, shiftWindow: source ? heritageShiftWindowForDay(source, selectedDate) : undefined };
+  });
   const bookings: TimelineBooking[] = ensureLandingFocusBooking(
     getHeritageBookingsForDayKey(selectedDate, { now }).map((booking) => ({
       id: booking.id,

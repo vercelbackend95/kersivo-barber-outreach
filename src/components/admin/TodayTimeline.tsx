@@ -6,18 +6,32 @@ import { getEffectiveBookingStatus, getManualBookingActionOptions } from '../../
 import { getBookingPaymentChipState } from '../../lib/booking/paymentReporting';
 import { getBookingStatusTone, getStatusLabel } from './bookingStatus';
 import { SkeletonVerticalTimeline } from '../skeleton';
-import { ArrowRight, Check, ChevronDown, Scissors, User, X } from '../lucide-react';
+import { ArrowRight, Check, ChevronDown, Scissors, Star, User, X } from '../lucide-react';
 import ClientProfilePanel from './ClientProfilePanel';
 import { adminFetchJson, ADMIN_DEMO_BLOCKED_EVENT } from './adminAuth';
 import { useAdminClock } from './adminClock';
 import { resolveClientIdForBooking } from '../../lib/admin/resolveClientIdForBooking';
 import { scrollContainerToRow } from '../../lib/admin/timelineNowScroll';
+import { isHolidayBlockTitle } from '../../lib/admin/todayWorkingHours';
 import '../../styles/components/admin-timeline.css';
 
-type TimelineBarber = {
+/** A barber's working hours on the shown day, in London minutes from midnight. */
+export type ShiftWindow = {
+  startMinutes: number;
+  endMinutes: number;
+  breakStartMin?: number | null;
+  breakEndMin?: number | null;
+};
+
+export type TimelineBarber = {
   id: string;
   name: string;
   avatarUrl?: string | null;
+  /**
+   * Working hours on `selectedDate`. `null` = off that day (column hatched);
+   * omitted = unknown (no out-of-hours shading).
+   */
+  shiftWindow?: ShiftWindow | null;
 };
 
 export type TimelineBooking = {
@@ -70,7 +84,12 @@ type TodayTimelineProps = {
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   onBookingClick: (booking: TimelineBooking) => void;
   onGoToNextDay?: () => void;
+  /** @deprecated v1 floating button label; the v2 calendar uses its own day menu. */
   nextDayShortLabel?: string;
+  /** Week strip, day title and "more" menu change the day through this. Embeds leave it out. */
+  onSelectDate?: (date: string) => void;
+  /** Day title, opening hours, filter/more menus and week strip above the grid. */
+  showHeader?: boolean;
   floatingTopRight?: React.ReactNode;
   /**
    * Preview/landing embeds: when provided, tapping a client profile routes to
@@ -79,12 +98,11 @@ type TodayTimelineProps = {
    */
   onClientProfileIntercept?: (booking: TimelineBooking) => void;
   /**
-   * Preview/landing embeds: force the mobile-style swipe interaction on every
-   * viewport, enabling mouse-drag + wheel navigation of the expansion panels
-   * and a one-time animated swipe hint. Real admin leaves this undefined.
+   * Preview/landing embeds: appointment actions show the demo lock instead of
+   * changing anything. Real admin leaves this undefined.
    */
   previewSwipe?: boolean;
-  /** Deep-link: expand the slot and scroll to this booking once present. */
+  /** Deep-link: scroll to this booking's card and highlight it once present. */
   focusBookingId?: string | null;
   /**
    * Landing embeds: reveal the focused booking by scrolling only the timeline's own scroll
@@ -99,15 +117,7 @@ type TodayTimelineProps = {
 };
 
 const ADMIN_TIMEZONE = 'Europe/London';
-const TIMELINE_START_HOUR = 8;
-const TIMELINE_END_HOUR = 24;
-const TIMELINE_SLOT_INTERVAL_MINUTES = 30;
-const TIMELINE_TOTAL_MINUTES = (TIMELINE_END_HOUR - TIMELINE_START_HOUR) * 60;
 const NOW_REFRESH_MS = 15000;
-const MAX_VISIBLE_AVATARS = 3;
-
-// ─── Progress track constants ─────────────────────────────────────────────────
-const PROGRESS_AVATAR_SIZE = 28; // px — must match --admin-vtl-avatar-size
 
 function usePrefersReducedMotion(): boolean {
   const [reduce, setReduce] = useState(false);
@@ -151,107 +161,12 @@ function getLondonMinuteOfDay(input: Date | string): number {
   return minutesInLondonDay(date);
 }
 
-function getLondonRelativeMinute(input: Date | string): number {
-  return getLondonMinuteOfDay(input) - TIMELINE_START_HOUR * 60;
-}
-
-function getCurrentLondonMinute(nowMs: number): number {
-  const now = new Date(nowMs);
-  const hour = Number(formatInTimeZone(now, ADMIN_TIMEZONE, 'HH'));
-  const minute = Number(formatInTimeZone(now, ADMIN_TIMEZONE, 'mm'));
-  return hour * 60 + minute - TIMELINE_START_HOUR * 60;
-}
-
 function getCurrentLondonTimeLabel(nowMs: number): string {
   return formatInTimeZone(new Date(nowMs), ADMIN_TIMEZONE, 'HH:mm');
 }
 
-// ─── Progress calculation ─────────────────────────────────────────────────────
-
 function formatEndTime(endAt: string): string {
   return formatInTimeZone(new Date(endAt), ADMIN_TIMEZONE, 'HH:mm');
-}
-
-// ─── Data model ──────────────────────────────────────────────────────────────
-
-type BookingAtSlot = {
-  booking: TimelineBooking;
-  barber: TimelineBarber;
-};
-
-type SlotModel = {
-  timeLabel: string;
-  relativeMinute: number;
-  bookings: BookingAtSlot[];
-  timeBlocks: TimelineTimeBlock[];
-};
-
-type ListItem =
-  | { kind: 'slot'; slot: SlotModel }
-  | { kind: 'now'; relativeMinute: number; timeLabel: string };
-
-function buildSlotList(
-  barbers: TimelineBarber[],
-  bookings: TimelineBooking[],
-  timeBlocks: TimelineTimeBlock[],
-  nowMinute: number | null
-): ListItem[] {
-  const barberMap = new Map(barbers.map((b) => [b.id, b]));
-
-  // Seed the day timeline so the structure is always visible, even with no data.
-  const slotMap = new Map<string, SlotModel>();
-  for (let minute = 0; minute <= TIMELINE_TOTAL_MINUTES; minute += TIMELINE_SLOT_INTERVAL_MINUTES) {
-    const hour = TIMELINE_START_HOUR + Math.floor(minute / 60);
-    const min = minute % 60;
-    const timeLabel = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
-    slotMap.set(timeLabel, { timeLabel, relativeMinute: minute, bookings: [], timeBlocks: [] });
-  }
-
-  for (const booking of bookings) {
-    const relMin = getLondonRelativeMinute(booking.startAt);
-    if (relMin < 0 || relMin > TIMELINE_TOTAL_MINUTES) continue;
-    const timeLabel = formatInTimeZone(booking.startAt, ADMIN_TIMEZONE, 'HH:mm');
-    if (!slotMap.has(timeLabel)) {
-      slotMap.set(timeLabel, { timeLabel, relativeMinute: relMin, bookings: [], timeBlocks: [] });
-    }
-    const barber = booking.barberId
-      ? (barberMap.get(booking.barberId) ?? { id: booking.barberId, name: booking.barber.name })
-      : { id: '', name: booking.barber.name };
-    slotMap.get(timeLabel)!.bookings.push({ booking, barber });
-  }
-
-  for (const block of timeBlocks) {
-    const relMin = getLondonRelativeMinute(block.startAt);
-    if (relMin < 0 || relMin > TIMELINE_TOTAL_MINUTES) continue;
-    const timeLabel = formatInTimeZone(block.startAt, ADMIN_TIMEZONE, 'HH:mm');
-    if (!slotMap.has(timeLabel)) {
-      slotMap.set(timeLabel, { timeLabel, relativeMinute: relMin, bookings: [], timeBlocks: [] });
-    }
-    slotMap.get(timeLabel)!.timeBlocks.push(block);
-  }
-
-  const slots: ListItem[] = Array.from(slotMap.values())
-    .sort((a, b) => a.relativeMinute - b.relativeMinute)
-    .map((slot) => ({ kind: 'slot', slot }));
-
-  if (nowMinute !== null && nowMinute >= 0 && nowMinute <= TIMELINE_TOTAL_MINUTES) {
-    const nowDayMinute = nowMinute + TIMELINE_START_HOUR * 60;
-    const nowItem: ListItem = {
-      kind: 'now',
-      relativeMinute: nowMinute,
-      timeLabel: `${String(Math.floor(nowDayMinute / 60)).padStart(2, '0')}:${String(nowDayMinute % 60).padStart(2, '0')}`,
-    };
-    const insertIdx = slots.findIndex(
-      (item) => item.kind === 'slot' && item.slot.relativeMinute > nowMinute
-    );
-    if (insertIdx === -1) {
-      slots.push(nowItem);
-    } else {
-      slots.splice(insertIdx, 0, nowItem);
-    }
-  }
-
-  return slots;
 }
 
 // ─── Booking ticket (inline expansion) ────────────────────────────────────────
@@ -279,15 +194,6 @@ function getTimeState(booking: TimelineBooking, nowMs: number | null): TimeState
   return 'future';
 }
 
-function getBookingProgress(booking: TimelineBooking, nowMs: number | null): number {
-  if (nowMs === null) return 0;
-  const startMs = new Date(booking.startAt).getTime();
-  const endMs = new Date(booking.endAt).getTime();
-  if (endMs <= startMs || nowMs >= endMs) return 1;
-  if (nowMs <= startMs) return 0;
-  return (nowMs - startMs) / (endMs - startMs);
-}
-
 function formatMinutesShort(totalMinutes: number): string {
   const mins = Math.max(1, Math.round(totalMinutes));
   if (mins < 60) return `${mins} min`;
@@ -308,12 +214,6 @@ function getTimingLabel(booking: TimelineBooking, nowMs: number | null, cancelle
 
 function firstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] ?? fullName;
-}
-
-function shortName(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  if (parts.length < 2) return parts[0] ?? fullName;
-  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
 }
 
 function formatPence(pence: number): string {
@@ -1026,140 +926,441 @@ const BookingTicket = memo(function BookingTicket({
   );
 });
 
-// ─── Progress stripe ─────────────────────────────────────────────────────────
-// Position is a CSS custom property (--p, 0–1). The stripe re-renders on the
-// 15 s clock tick and a linear transform transition bridges the gap, so the
-// avatar glides on the compositor with no per-frame JavaScript.
+// ─── Calendar v2: geometry helpers ───────────────────────────────────────────
 
-type ProgressPinProps = {
-  barber: TimelineBarber;
+const DAY_MINUTES = 24 * 60;
+const DEFAULT_RANGE_START = 8 * 60;
+const DEFAULT_RANGE_END = 20 * 60;
+const GRID_STEP_MINUTES = 15;
+const WEEKDAY_SHORT = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const MOBILE_QUERY = '(max-width: 640px)';
+
+function ymdToUtcNoon(ymd: string): Date {
+  return new Date(`${ymd}T12:00:00.000Z`);
+}
+
+function addDaysYmd(ymd: string, days: number): string {
+  const date = ymdToUtcNoon(ymd);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** ISO weekday: 1 = Monday … 7 = Sunday. */
+function isoWeekdayOf(ymd: string): number {
+  const day = ymdToUtcNoon(ymd).getUTCDay();
+  return day === 0 ? 7 : day;
+}
+
+function weekOf(ymd: string): string[] {
+  const monday = addDaysYmd(ymd, 1 - isoWeekdayOf(ymd));
+  return Array.from({ length: 7 }, (_, index) => addDaysYmd(monday, index));
+}
+
+function formatDayMinute(minute: number): string {
+  const safe = Math.max(0, Math.min(DAY_MINUTES, Math.round(minute)));
+  return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+}
+
+function formatDayTitle(selectedDate: string, today: string): string {
+  if (selectedDate === today) return 'Today';
+  if (selectedDate === addDaysYmd(today, 1)) return 'Tomorrow';
+  if (selectedDate === addDaysYmd(today, -1)) return 'Yesterday';
+  return formatInTimeZone(ymdToUtcNoon(selectedDate), 'UTC', 'EEE d MMM');
+}
+
+function formatLongDate(ymd: string): string {
+  return formatInTimeZone(ymdToUtcNoon(ymd), 'UTC', 'EEEE d MMMM yyyy');
+}
+
+type CardVariant = 'booked' | 'arrived' | 'live' | 'done' | 'cancelled' | 'rescheduled' | 'pending';
+
+function getCardVariant(effectiveStatus: string, rescheduledAt?: string | null): CardVariant {
+  if (effectiveStatus.startsWith('CANCELLED') || effectiveStatus === 'NO_SHOW') return 'cancelled';
+  if (effectiveStatus === 'IN_PROGRESS') return 'live';
+  if (effectiveStatus === 'ARRIVED') return 'arrived';
+  if (effectiveStatus === 'COMPLETED') return 'done';
+  if (rescheduledAt || effectiveStatus.includes('RESCHEDULED')) return 'rescheduled';
+  if (effectiveStatus === 'BOOKED') return 'booked';
+  return 'pending';
+}
+
+type PlacedBooking = {
   booking: TimelineBooking;
-  nowMs: number | null;
-  index: number;
-  isActive: boolean;
-  isSearchActive: boolean;
-  onAvatarClick: (booking: TimelineBooking) => void;
+  barber: TimelineBarber;
+  start: number;
+  end: number;
+  lane: number;
+  lanes: number;
 };
 
-const ProgressPin = memo(function ProgressPin({
-  barber,
-  booking,
-  nowMs,
-  index,
-  isActive,
-  isSearchActive,
-  onAvatarClick,
-}: ProgressPinProps) {
-  const [imgError, setImgError] = useState(false);
+type PlacedBlock = {
+  block: TimelineTimeBlock;
+  start: number;
+  end: number;
+};
 
-  useEffect(() => {
-    setImgError(false);
-  }, [barber.avatarUrl]);
+type CalendarColumn = {
+  key: string;
+  barber: TimelineBarber;
+  unassigned: boolean;
+  /** undefined = hours unknown (no hatching); null = off all day. */
+  shift: ShiftWindow | null | undefined;
+  offLabel: string | null;
+  bookings: PlacedBooking[];
+  blocks: PlacedBlock[];
+};
 
-  const tone = getBookingStatusTone(booking);
-  const timeState = getTimeState(booking, nowMs);
-  const progress = getBookingProgress(booking, nowMs);
-  const style = {
-    '--p': progress.toFixed(4),
-    '--stack': index,
-    zIndex: isActive ? MAX_VISIBLE_AVATARS + 1 : MAX_VISIBLE_AVATARS - index,
-  } as React.CSSProperties;
-  const label = `${barber.name} — ${booking.service.name} — ${booking.fullName}`;
+/** Side-by-side lanes for overlapping appointments in one column. */
+function layoutLanes(items: Array<Omit<PlacedBooking, 'lane' | 'lanes'>>): PlacedBooking[] {
+  const sorted = [...items].sort((a, b) => a.start - b.start || b.end - a.end);
+  const out: PlacedBooking[] = [];
+  let cluster: PlacedBooking[] = [];
+  let clusterEnd = -1;
+  let laneEnds: number[] = [];
 
-  return (
-    <>
-      <span className={`tl-fill tl-fill--${tone} tl-fill--${timeState}`} style={style} aria-hidden="true" />
-      <span className="tl-pin-frame" style={style}>
-        <button
-          type="button"
-          className={[
-            'tl-pin',
-            `tl-pin--${tone}`,
-            `tl-pin--${timeState}`,
-            isSearchActive ? 'tl-pin--search' : '',
-            isActive ? 'tl-pin--active' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          onClick={(e) => {
-            e.stopPropagation();
-            onAvatarClick(booking);
-          }}
-          aria-expanded={isActive}
-          aria-label={label}
-          title={label}
-        >
-          {barber.avatarUrl && !imgError ? (
-            <img
-              src={barber.avatarUrl}
-              alt=""
-              className="admin-vtl-avatar-img"
-              width={PROGRESS_AVATAR_SIZE}
-              height={PROGRESS_AVATAR_SIZE}
-              loading="lazy"
-              onError={() => setImgError(true)}
-            />
-          ) : (
-            <span className="tl-pin-initials" aria-hidden="true">
-              {getInitials(barber.name)}
-            </span>
-          )}
-        </button>
-      </span>
-    </>
+  const flush = () => {
+    const lanes = Math.max(1, laneEnds.length);
+    for (const item of cluster) item.lanes = lanes;
+    out.push(...cluster);
+    cluster = [];
+    laneEnds = [];
+  };
+
+  for (const item of sorted) {
+    if (cluster.length > 0 && item.start >= clusterEnd) flush();
+    let lane = laneEnds.findIndex((end) => end <= item.start);
+    if (lane === -1) {
+      lane = laneEnds.length;
+      laneEnds.push(item.end);
+    } else {
+      laneEnds[lane] = item.end;
+    }
+    cluster.push({ ...item, lane, lanes: 1 });
+    clusterEnd = cluster.length === 1 ? item.end : Math.max(clusterEnd, item.end);
+  }
+  if (cluster.length > 0) flush();
+  return out;
+}
+
+function bookingMinutes(booking: TimelineBooking): { start: number; end: number } {
+  const start = getLondonMinuteOfDay(booking.startAt);
+  const durationMin = Math.max(
+    5,
+    Math.round((new Date(booking.endAt).getTime() - new Date(booking.startAt).getTime()) / 60000),
   );
-});
+  return { start, end: Math.min(DAY_MINUTES, start + durationMin) };
+}
 
-type ProgressTrackProps = {
-  items: BookingAtSlot[];
-  nowMs: number | null;
-  activeBookingId: string | null;
-  isSearchActive: boolean;
-  onAvatarClick: (booking: TimelineBooking) => void;
-};
+function blockMinutes(block: TimelineTimeBlock, selectedDate: string): { start: number; end: number } {
+  const startDay = formatInTimeZone(new Date(block.startAt), ADMIN_TIMEZONE, 'yyyy-MM-dd');
+  const endDay = formatInTimeZone(new Date(block.endAt), ADMIN_TIMEZONE, 'yyyy-MM-dd');
+  const start = startDay < selectedDate ? 0 : getLondonMinuteOfDay(block.startAt);
+  const end = endDay > selectedDate ? DAY_MINUTES : getLondonMinuteOfDay(block.endAt);
+  return { start, end: Math.max(start, end) };
+}
 
-const ProgressTrack = memo(function ProgressTrack({
-  items,
-  nowMs,
-  activeBookingId,
-  isSearchActive,
-  onAvatarClick,
-}: ProgressTrackProps) {
-  const visible = items.slice(0, MAX_VISIBLE_AVATARS);
-  const overflow = items.length - MAX_VISIBLE_AVATARS;
+function buildColumns(
+  barbers: TimelineBarber[],
+  bookings: TimelineBooking[],
+  timeBlocks: TimelineTimeBlock[],
+  selectedDate: string,
+): CalendarColumn[] {
+  const columns: CalendarColumn[] = barbers.map((barber) => ({
+    key: barber.id,
+    barber,
+    unassigned: false,
+    shift: barber.shiftWindow,
+    offLabel: barber.shiftWindow === null ? 'Off' : null,
+    bookings: [],
+    blocks: [],
+  }));
+  const byId = new Map(columns.map((column) => [column.key, column]));
+  const pending = new Map<string, Array<Omit<PlacedBooking, 'lane' | 'lanes'>>>();
+
+  for (const booking of bookings) {
+    let column = booking.barberId ? byId.get(booking.barberId) : undefined;
+    if (!column) {
+      const key = booking.barberId ? `extra-${booking.barberId}` : 'unassigned';
+      column = byId.get(key);
+      if (!column) {
+        column = {
+          key,
+          barber: { id: booking.barberId ?? '', name: booking.barberId ? booking.barber.name : 'Unassigned' },
+          unassigned: !booking.barberId,
+          shift: undefined,
+          offLabel: null,
+          bookings: [],
+          blocks: [],
+        };
+        byId.set(key, column);
+        columns.push(column);
+      }
+    }
+    const { start, end } = bookingMinutes(booking);
+    const list = pending.get(column.key) ?? [];
+    list.push({ booking, barber: column.barber, start, end });
+    pending.set(column.key, list);
+  }
+
+  for (const column of columns) {
+    column.bookings = layoutLanes(pending.get(column.key) ?? []);
+  }
+
+  for (const block of timeBlocks) {
+    const { start, end } = blockMinutes(block, selectedDate);
+    if (end <= start) continue;
+    const targets = block.barberId ? columns.filter((column) => column.barber.id === block.barberId) : columns;
+    for (const column of targets) {
+      if (isHolidayBlockTitle(block.title) && start <= 60 && end >= DAY_MINUTES - 60) {
+        column.offLabel = 'Holiday';
+        column.shift = null;
+        continue;
+      }
+      column.blocks.push({ block, start, end });
+    }
+  }
+
+  return columns;
+}
+
+function computeRange(columns: CalendarColumn[], nowDayMinute: number | null): { start: number; end: number } {
+  let lo = Number.POSITIVE_INFINITY;
+  let hi = Number.NEGATIVE_INFINITY;
+  const take = (start: number, end: number) => {
+    lo = Math.min(lo, start);
+    hi = Math.max(hi, end);
+  };
+  for (const column of columns) {
+    if (column.shift) take(column.shift.startMinutes, column.shift.endMinutes);
+    for (const placed of column.bookings) take(placed.start, placed.end);
+  }
+  if (nowDayMinute !== null) take(nowDayMinute, nowDayMinute);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
+    lo = DEFAULT_RANGE_START;
+    hi = DEFAULT_RANGE_END;
+  }
+  const start = Math.max(0, Math.min(DEFAULT_RANGE_START, Math.floor(lo / 60) * 60 - 60));
+  const end = Math.min(DAY_MINUTES, Math.max(start + 8 * 60, Math.ceil(hi / 60) * 60 + 60));
+  return { start, end };
+}
+
+/** Union of every working barber's hours, shown under the day title ("Open 09:00–19:00"). */
+function getOpenLabel(columns: CalendarColumn[]): string | null {
+  const known = columns.filter((column) => !column.unassigned && column.shift !== undefined);
+  if (known.length === 0) return null;
+  const working = known.filter((column) => column.shift);
+  if (working.length === 0) return 'Closed';
+  const start = Math.min(...working.map((column) => column.shift!.startMinutes));
+  const end = Math.max(...working.map((column) => column.shift!.endMinutes));
+  return `${formatDayMinute(start)} – ${formatDayMinute(end)}`;
+}
+
+type Segment = { start: number; end: number; label?: string };
+
+/** Out-of-hours stretches for a column: before the shift, the break, after the shift. */
+function getOffSegments(column: CalendarColumn, range: { start: number; end: number }): Segment[] {
+  if (column.shift === undefined) return [];
+  if (column.shift === null) return [{ start: range.start, end: range.end, label: column.offLabel ?? 'Off' }];
+  const segments: Segment[] = [];
+  const { startMinutes, endMinutes, breakStartMin, breakEndMin } = column.shift;
+  if (startMinutes > range.start) segments.push({ start: range.start, end: startMinutes });
+  if (breakStartMin != null && breakEndMin != null && breakEndMin > breakStartMin) {
+    segments.push({ start: breakStartMin, end: breakEndMin, label: 'Break' });
+  }
+  if (endMinutes < range.end) segments.push({ start: endMinutes, end: range.end });
+  return segments
+    .map((segment) => ({ ...segment, start: Math.max(range.start, segment.start), end: Math.min(range.end, segment.end) }))
+    .filter((segment) => segment.end > segment.start);
+}
+
+function yStyle(start: number, end: number, rangeStart: number): React.CSSProperties {
+  return { '--tl-y': start - rangeStart, '--tl-h': Math.max(0, end - start) } as React.CSSProperties;
+}
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia(query);
+    const sync = () => setMatches(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, [query]);
+  return matches;
+}
+
+// ─── Small icons used only by the calendar chrome ────────────────────────────
+
+function IconChevron({ dir }: { dir: 'left' | 'right' }) {
   return (
-    <div
-      className="tl-track"
-      data-count={visible.length}
-      style={{ '--stack-n': visible.length } as React.CSSProperties}
-    >
-      <span className="tl-rail" aria-hidden="true" />
-      {visible.map(({ booking, barber }, index) => (
-        <ProgressPin
-          key={booking.id}
-          barber={barber}
-          booking={booking}
-          nowMs={nowMs}
-          index={index}
-          isActive={booking.id === activeBookingId}
-          isSearchActive={isSearchActive}
-          onAvatarClick={onAvatarClick}
-        />
-      ))}
-      {overflow > 0 ? (
-        <span className="tl-overflow" aria-label={`${overflow} more booking${overflow === 1 ? '' : 's'}`}>
-          +{overflow}
-        </span>
-      ) : null}
+    <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={dir === 'left' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} />
+    </svg>
+  );
+}
+
+function IconFilter() {
+  return (
+    <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+      <path d="M3 6h18M7 12h10M10 18h4" />
+    </svg>
+  );
+}
+
+function IconMore() {
+  return (
+    <svg viewBox="0 0 24 24" width={18} height={18} fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="5" r="1.8" />
+      <circle cx="12" cy="12" r="1.8" />
+      <circle cx="12" cy="19" r="1.8" />
+    </svg>
+  );
+}
+
+// ─── Column header ────────────────────────────────────────────────────────────
+
+const ColumnHead = memo(function ColumnHead({ column }: { column: CalendarColumn }) {
+  const [imgError, setImgError] = useState(false);
+  const { barber } = column;
+  useEffect(() => setImgError(false), [barber.avatarUrl]);
+  const hours = column.shift
+    ? `${formatDayMinute(column.shift.startMinutes)}–${formatDayMinute(column.shift.endMinutes)}`
+    : column.shift === null
+      ? column.offLabel ?? 'Off'
+      : column.unassigned
+        ? 'No barber'
+        : '';
+  return (
+    <div className={`tl-col-head${column.shift === null ? ' tl-col-head--off' : ''}`} role="columnheader">
+      <span className="tl-col-ava" aria-hidden="true">
+        {barber.avatarUrl && !imgError ? (
+          <img src={barber.avatarUrl} alt="" width={32} height={32} loading="lazy" onError={() => setImgError(true)} />
+        ) : (
+          <span className="tl-col-ava-initials">{column.unassigned ? '?' : getInitials(barber.name)}</span>
+        )}
+      </span>
+      <span className="tl-col-id">
+        <span className="tl-col-name">{firstName(barber.name)}</span>
+        {hours ? <span className="tl-col-hours">{hours}</span> : null}
+      </span>
     </div>
   );
 });
 
-// ─── Now row ──────────────────────────────────────────────────────────────────
+// ─── Appointment card ─────────────────────────────────────────────────────────
 
-type NowRowProps = { timeLabel: string };
+type CalendarCardProps = {
+  placed: PlacedBooking;
+  rangeStart: number;
+  nowMs: number | null;
+  statusOverride?: string;
+  isActive: boolean;
+  isSearchActive: boolean;
+  onOpen: (booking: TimelineBooking, anchor: HTMLElement) => void;
+};
 
-const NowRow = memo(function NowRow({ timeLabel }: NowRowProps) {
+const CalendarCard = memo(function CalendarCard({
+  placed,
+  rangeStart,
+  nowMs,
+  statusOverride,
+  isActive,
+  isSearchActive,
+  onOpen,
+}: CalendarCardProps) {
+  const clock = useAdminClock();
+  const { booking, start, end, lane, lanes } = placed;
+  const status = statusOverride ?? booking.status;
+  const effectiveStatus = getEffectiveBookingStatus({
+    status,
+    startAt: booking.startAt,
+    endAt: booking.endAt,
+    nowMs: clock.nowMs(),
+  });
+  const variant = getCardVariant(effectiveStatus, booking.rescheduledAt);
+  const timeState = getTimeState(booking, nowMs);
+  const statusLabel = getStatusLabel(effectiveStatus, booking.rescheduledAt);
+  const isPaid =
+    getBookingPaymentChipState({
+      status: effectiveStatus,
+      startAt: booking.startAt,
+      endAt: booking.endAt,
+      paymentStatus: booking.paymentStatus ?? null,
+      nowMs: clock.nowMs(),
+    }) === 'paid';
+  const isDone = effectiveStatus === 'COMPLETED' || effectiveStatus === 'ARRIVED';
+  const tags = (booking.clientTags ?? []).map((tag) => tag.trim()).filter(Boolean);
+  const duration = end - start;
+  const size = duration < 30 ? 'xs' : duration < 45 ? 'sm' : 'md';
+  const timeRange = `${formatDayMinute(start)} – ${formatDayMinute(end)}`;
+  const slotKey = formatDayMinute(start);
+  const style = {
+    ...yStyle(start, end, rangeStart),
+    '--tl-lane': lane,
+    '--tl-lanes': lanes,
+  } as React.CSSProperties;
+
+  return (
+    <button
+      type="button"
+      className={[
+        'tl-card',
+        'tl-row--booked',
+        `tl-card--${variant}`,
+        `tl-card--${timeState}`,
+        `tl-card--${size}`,
+        isActive ? 'tl-card--active' : '',
+        isSearchActive ? 'tl-card--match' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={style}
+      data-booking-id={booking.id}
+      data-vtl-slot={slotKey}
+      aria-haspopup="dialog"
+      aria-expanded={isActive}
+      aria-label={`${timeRange}, ${booking.fullName}, ${booking.service.name}, with ${placed.barber.name}, ${statusLabel}${isPaid ? ', paid' : ''}`}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen(booking, event.currentTarget);
+      }}
+    >
+      <span className="tl-card-top">
+        <span className="tl-card-time">{timeRange}</span>
+        <span className="tl-card-icons" aria-hidden="true">
+          {tags.length > 0 ? (
+            <span className="tl-card-icon tl-card-icon--tag" title={tags.join(', ')}>
+              <Star width={10} height={10} />
+            </span>
+          ) : null}
+          {isPaid ? <span className="tl-card-icon tl-card-icon--paid">£</span> : null}
+          {isDone ? (
+            <span className="tl-card-icon tl-card-icon--ok">
+              <Check width={10} height={10} />
+            </span>
+          ) : null}
+          {variant === 'cancelled' ? (
+            <span className="tl-card-icon tl-card-icon--cancelled">
+              <X width={10} height={10} />
+            </span>
+          ) : null}
+        </span>
+      </span>
+      <span className="tl-card-title">
+        <span className="tl-card-client">{booking.fullName}</span>
+        <span className="tl-card-dot" aria-hidden="true">
+          {' • '}
+        </span>
+        <span className="tl-card-service">{booking.service.name}</span>
+      </span>
+    </button>
+  );
+});
+
+// ─── Now marker ("laser") ─────────────────────────────────────────────────────
+
+const NowRow = memo(function NowRow({ timeLabel }: { timeLabel: string }) {
   return (
     <div className="admin-vtl-now-row tl-now" aria-hidden="true">
       <span className="tl-now-time">{timeLabel}</span>
@@ -1170,193 +1371,430 @@ const NowRow = memo(function NowRow({ timeLabel }: NowRowProps) {
   );
 });
 
-// ─── Slot row (stripe + inline tickets) ──────────────────────────────────────
+// ─── Header: day title, opening hours, filter, more, week strip ───────────────
 
-type SlotRowProps = {
-  slotKey: string;
-  slot: SlotModel;
-  nowMs: number | null;
-  isExpanded: boolean;
-  activeBookingId: string | null;
-  onAvatarClick: (slotKey: string, booking: TimelineBooking) => void;
-  onSlotToggle: (slotKey: string) => void;
-  onExpand: (booking: TimelineBooking) => void;
-  onClientProfile: (booking: TimelineBooking) => void;
-  clientProfileLoadingBookingId: string | null;
-  isSearchActive: boolean;
-  previewSwipe?: boolean;
-  sessionBarberId?: string | null;
-  canManageBookings?: boolean;
+type HeaderProps = {
+  selectedDate: string;
+  todayDate: string;
+  openLabel: string | null;
+  columns: CalendarColumn[];
+  hiddenColumnKeys: Set<string>;
+  onToggleColumn: (key: string) => void;
+  onShowAllColumns: () => void;
+  onSelectDate?: (date: string) => void;
+  onGoToNextDay?: () => void;
+  onJumpToNow?: () => void;
 };
 
-function getSlotState(slot: SlotModel, nowMs: number | null): TimeState | 'empty' {
-  if (slot.bookings.length === 0) return 'empty';
-  const states = slot.bookings
-    .filter(({ booking }) => getBookingStatusTone(booking) !== 'cancelled')
-    .map(({ booking }) => getTimeState(booking, nowMs));
-  if (states.includes('live')) return 'live';
-  if (states.length > 0 && states.every((state) => state === 'past')) return 'past';
-  if (states.length === 0) return 'past';
-  return states.includes('future') ? 'future' : 'idle';
+function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) close();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      close();
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [open, close, ref]);
 }
 
-const SlotRow = memo(function SlotRow({
-  slotKey,
-  slot,
-  nowMs,
-  isExpanded,
-  activeBookingId,
-  onAvatarClick,
-  onSlotToggle,
-  onExpand,
-  onClientProfile,
-  clientProfileLoadingBookingId,
-  isSearchActive,
-  previewSwipe = false,
-  sessionBarberId = null,
-  canManageBookings = true,
-}: SlotRowProps) {
-  const hasBookings = slot.bookings.length > 0;
-  const hasBlocks = slot.timeBlocks.length > 0;
-  const isHour = slot.timeLabel.endsWith(':00');
-  const expansionId = `admin-vtl-expansion-${slotKey.replace(/[^a-z0-9_-]/gi, '-')}`;
-  const slotState = getSlotState(slot, nowMs);
+function CalendarHeader({
+  selectedDate,
+  todayDate,
+  openLabel,
+  columns,
+  hiddenColumnKeys,
+  onToggleColumn,
+  onShowAllColumns,
+  onSelectDate,
+  onGoToNextDay,
+  onJumpToNow,
+}: HeaderProps) {
+  const dateInputRef = useRef<HTMLInputElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const closeFilter = useCallback(() => setFilterOpen(false), []);
+  const closeMore = useCallback(() => setMoreOpen(false), []);
+  useDismiss(filterOpen, closeFilter, filterRef);
+  useDismiss(moreOpen, closeMore, moreRef);
 
-  const handleSlotToggle = useCallback(
-    (e: React.MouseEvent | React.KeyboardEvent) => {
-      e.stopPropagation();
-      if (!hasBookings) return;
-      onSlotToggle(slotKey);
-    },
-    [hasBookings, onSlotToggle, slotKey],
-  );
+  const week = useMemo(() => weekOf(selectedDate), [selectedDate]);
+  const title = formatDayTitle(selectedDate, todayDate);
+  const isToday = selectedDate === todayDate;
+  const hiddenCount = columns.filter((column) => hiddenColumnKeys.has(column.key)).length;
+  const goNext = onSelectDate ? () => onSelectDate(addDaysYmd(selectedDate, 1)) : onGoToNextDay;
 
-  const handleSlotKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (!hasBookings || e.target !== e.currentTarget) return;
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handleSlotToggle(e);
+  const openPicker = () => {
+    const input = dateInputRef.current;
+    if (!input) return;
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+        return;
+      } catch {
+        // Falls through to focus + click.
       }
-    },
-    [handleSlotToggle, hasBookings],
-  );
+    }
+    input.focus();
+    input.click();
+  };
 
-  const handleSlotAvatarClick = useCallback(
-    (booking: TimelineBooking) => {
-      onAvatarClick(slotKey, booking);
-    },
-    [onAvatarClick, slotKey],
-  );
-
-  const latestEnd = useMemo(() => {
-    if (!hasBookings) return '';
-    return slot.bookings.reduce(
-      (latest, { booking }) =>
-        new Date(booking.endAt).getTime() > new Date(latest).getTime() ? booking.endAt : latest,
-      slot.bookings[0].booking.endAt,
-    );
-  }, [hasBookings, slot.bookings]);
-
-  const first = hasBookings ? slot.bookings[0] : null;
-  const laneTitle = first
-    ? slot.bookings.length === 1
-      ? first.booking.service.name
-      : `${slot.bookings.length} bookings`
-    : '';
-  const laneSub = first
-    ? slot.bookings.length === 1
-      ? `${shortName(first.booking.fullName)} · ${firstName(first.barber.name)}`
-      : slot.bookings.map(({ booking }) => firstName(booking.fullName)).join(', ')
-    : '';
-
-  const groupLabel = `${slot.timeLabel}${hasBookings ? ` — ${slot.bookings.length} booking${slot.bookings.length === 1 ? '' : 's'}` : ''}${hasBlocks ? ` — ${slot.timeBlocks.length} block${slot.timeBlocks.length === 1 ? '' : 's'}` : ''}`;
+  const moreItems: Array<{ key: string; label: string; run: () => void }> = [];
+  if (isToday && onJumpToNow) moreItems.push({ key: 'now', label: 'Jump to now', run: onJumpToNow });
+  if (onSelectDate && !isToday) moreItems.push({ key: 'today', label: 'Go to today', run: () => onSelectDate(todayDate) });
+  if (onSelectDate) {
+    moreItems.push({ key: 'prev', label: 'Previous day', run: () => onSelectDate(addDaysYmd(selectedDate, -1)) });
+  }
+  if (goNext) moreItems.push({ key: 'next', label: 'Next day', run: goNext });
 
   return (
-    <div
-      className={`admin-vtl-slot-group tl-slot tl-slot--${slotState}${isHour ? ' tl-slot--hour' : ''}${hasBlocks && !hasBookings ? ' tl-slot--blocked' : ''}`}
-      data-vtl-slot={slotKey}
-      data-expanded={isExpanded ? 'true' : undefined}
-      aria-label={groupLabel}
-      role="group"
-    >
-      <div
-        className={`tl-row${hasBookings ? ' admin-vtl-slot--interactive tl-row--booked' : ''}`}
-        role={hasBookings ? 'button' : undefined}
-        tabIndex={hasBookings ? 0 : undefined}
-        aria-expanded={hasBookings ? isExpanded : undefined}
-        aria-controls={hasBookings && isExpanded ? expansionId : undefined}
-        onClick={handleSlotToggle}
-        onKeyDown={handleSlotKeyDown}
-      >
-        <time className="tl-time" dateTime={slot.timeLabel}>
-          {slot.timeLabel}
-        </time>
-        <div className="tl-lane">
-          {hasBookings ? (
-            <>
-              <p className="tl-lane-meta">
-                <span className="tl-lane-title">{laneTitle}</span>
-                <span className="tl-lane-sub">{laneSub}</span>
-              </p>
-              <ProgressTrack
-                items={slot.bookings}
-                nowMs={nowMs}
-                activeBookingId={activeBookingId}
-                isSearchActive={isSearchActive}
-                onAvatarClick={handleSlotAvatarClick}
+    <header className="tl-cal-header">
+      <div className="tl-cal-bar">
+        <div className="tl-cal-day">
+          {onSelectDate ? (
+            <div className="tl-cal-day-picker">
+              <button
+                type="button"
+                className="tl-cal-day-btn"
+                onClick={openPicker}
+                aria-label={`${formatLongDate(selectedDate)}. Choose another date`}
+              >
+                <span className="tl-cal-day-title">{title}</span>
+                <ChevronDown width={16} height={16} aria-hidden />
+              </button>
+              <input
+                ref={dateInputRef}
+                type="date"
+                className="tl-cal-date-input"
+                value={selectedDate}
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(event) => {
+                  if (event.target.value) onSelectDate(event.target.value);
+                }}
               />
-            </>
-          ) : hasBlocks ? (
-            <div className="tl-blocks">
-              {slot.timeBlocks.map((block) => (
-                <span key={block.id} className="tl-block-chip" title={block.title}>
-                  {block.title}
-                </span>
-              ))}
-              <span className="tl-hair tl-hair--block" aria-hidden="true" />
             </div>
           ) : (
-            <span className="tl-hair" aria-hidden="true" />
+            <p className="tl-cal-day-btn tl-cal-day-btn--static">
+              <span className="tl-cal-day-title">{title}</span>
+            </p>
           )}
+          {openLabel ? (
+            <p className="tl-cal-open">
+              <span className={`tl-cal-open-dot${openLabel === 'Closed' ? ' is-closed' : ''}`} aria-hidden="true" />
+              {openLabel}
+            </p>
+          ) : null}
         </div>
-        {hasBookings ? (
-          <>
-            <time className="tl-end" dateTime={latestEnd || undefined}>
-              {latestEnd ? formatEndTime(latestEnd) : ''}
-            </time>
-            <ChevronDown className="tl-chevron" width={16} height={16} aria-hidden />
-          </>
-        ) : null}
+
+        <div className="tl-cal-tools">
+          {columns.length > 1 ? (
+            <div className="tl-cal-menu-wrap" ref={filterRef}>
+              <button
+                type="button"
+                className={`tl-cal-icon-btn${hiddenCount > 0 ? ' is-filtered' : ''}`}
+                aria-haspopup="true"
+                aria-expanded={filterOpen}
+                aria-label={hiddenCount > 0 ? `Filter barbers, ${hiddenCount} hidden` : 'Filter barbers'}
+                onClick={() => {
+                  setMoreOpen(false);
+                  setFilterOpen((open) => !open);
+                }}
+              >
+                <IconFilter />
+                {hiddenCount > 0 ? <span className="tl-cal-badge" aria-hidden="true">{hiddenCount}</span> : null}
+              </button>
+              {filterOpen ? (
+                <div className="tl-cal-menu" role="group" aria-label="Show barbers">
+                  <p className="tl-cal-menu-title">Show barbers</p>
+                  {columns.map((column) => {
+                    const checked = !hiddenColumnKeys.has(column.key);
+                    return (
+                      <label key={column.key} className="tl-cal-menu-check">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={checked && hiddenCount === columns.length - 1}
+                          onChange={() => onToggleColumn(column.key)}
+                        />
+                        <span>{column.barber.name}</span>
+                      </label>
+                    );
+                  })}
+                  {hiddenCount > 0 ? (
+                    <button type="button" className="tl-cal-menu-item tl-cal-menu-item--reset" onClick={onShowAllColumns}>
+                      Show everyone
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {moreItems.length > 0 ? (
+            <div className="tl-cal-menu-wrap" ref={moreRef}>
+              <button
+                type="button"
+                className="tl-cal-icon-btn"
+                aria-haspopup="menu"
+                aria-expanded={moreOpen}
+                aria-label="More calendar options"
+                onClick={() => {
+                  setFilterOpen(false);
+                  setMoreOpen((open) => !open);
+                }}
+              >
+                <IconMore />
+              </button>
+              {moreOpen ? (
+                <div className="tl-cal-menu" role="menu" aria-label="Calendar options">
+                  {moreItems.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      role="menuitem"
+                      className="tl-cal-menu-item"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        item.run();
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      {isExpanded && hasBookings ? (
-        <div id={expansionId} className="tl-expansion" onClick={(e) => e.stopPropagation()}>
-          {slot.bookings.map(({ booking, barber }, bookingIdx) => {
-            const canMutateBooking =
-              canManageBookings || Boolean(sessionBarberId && booking.barberId === sessionBarberId);
+      <nav className="tl-week" aria-label="Choose a day this week">
+        {onSelectDate ? (
+          <button
+            type="button"
+            className="tl-week-arrow"
+            aria-label="Previous week"
+            onClick={() => onSelectDate(addDaysYmd(selectedDate, -7))}
+          >
+            <IconChevron dir="left" />
+          </button>
+        ) : null}
+        <ol className="tl-week-days">
+          {week.map((day, index) => {
+            const isSelected = day === selectedDate;
+            const isDayToday = day === todayDate;
+            const className = [
+              'tl-week-day',
+              isSelected ? 'is-selected' : '',
+              isDayToday ? 'is-today' : '',
+              index >= 5 ? 'is-weekend' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            const content = (
+              <>
+                <span className="tl-week-name">{WEEKDAY_SHORT[index]}</span>
+                <span className="tl-week-num">{Number(day.slice(8, 10))}</span>
+              </>
+            );
             return (
-              <BookingTicket
-                key={booking.id}
-                booking={booking}
-                barber={barber}
-                index={bookingIdx}
-                nowMs={nowMs}
-                onExpand={() => onExpand(booking)}
-                onClientProfile={onClientProfile}
-                isClientProfileLoading={clientProfileLoadingBookingId === booking.id}
-                isPreview={previewSwipe}
-                canMutateBooking={canMutateBooking}
-                canChangeService={canManageBookings && canMutateBooking}
-                actionRoleScope={canManageBookings ? 'shop' : 'barber'}
-              />
+              <li key={day}>
+                {onSelectDate ? (
+                  <button
+                    type="button"
+                    className={className}
+                    aria-pressed={isSelected}
+                    aria-current={isDayToday ? 'date' : undefined}
+                    aria-label={`${formatLongDate(day)}${isDayToday ? ', today' : ''}`}
+                    onClick={() => onSelectDate(day)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <span className={className} aria-current={isDayToday ? 'date' : undefined}>
+                    {content}
+                  </span>
+                )}
+              </li>
             );
           })}
-        </div>
-      ) : null}
-    </div>
+        </ol>
+        {onSelectDate ? (
+          <button
+            type="button"
+            className="tl-week-arrow"
+            aria-label="Next week"
+            onClick={() => onSelectDate(addDaysYmd(selectedDate, 7))}
+          >
+            <IconChevron dir="right" />
+          </button>
+        ) : null}
+      </nav>
+    </header>
   );
-});
+}
+
+// ─── Appointment detail (desktop popover / mobile sheet) ─────────────────────
+
+type DetailProps = {
+  booking: TimelineBooking;
+  barber: TimelineBarber;
+  anchor: HTMLElement | null;
+  isMobile: boolean;
+  nowMs: number | null;
+  onClose: () => void;
+  onExpand: (booking: TimelineBooking) => void;
+  onStatusChange: (bookingId: string, status: string) => void;
+  onClientProfile: (booking: TimelineBooking) => void;
+  isClientProfileLoading: boolean;
+  isPreview: boolean;
+  canMutateBooking: boolean;
+  canChangeService: boolean;
+  actionRoleScope: 'barber' | 'shop';
+};
+
+function BookingDetail({
+  booking,
+  barber,
+  anchor,
+  isMobile,
+  nowMs,
+  onClose,
+  onExpand,
+  onStatusChange,
+  onClientProfile,
+  isClientProfileLoading,
+  isPreview,
+  canMutateBooking,
+  canChangeService,
+  actionRoleScope,
+}: DetailProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; maxHeight: number } | null>(null);
+
+  const place = useCallback(() => {
+    if (isMobile || !anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const margin = 12;
+    const width = Math.min(380, window.innerWidth - margin * 2);
+    const spaceRight = window.innerWidth - rect.right - margin;
+    const left =
+      spaceRight >= width + 8
+        ? rect.right + 8
+        : rect.left - width - 8 >= margin
+          ? rect.left - width - 8
+          : Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+    const maxHeight = Math.min(window.innerHeight - margin * 2, 560);
+    const top = Math.max(margin, Math.min(rect.top, window.innerHeight - maxHeight - margin));
+    setPos({ top, left, maxHeight });
+  }, [anchor, isMobile]);
+
+  useEffect(() => {
+    place();
+    if (isMobile) return undefined;
+    const onReposition = () => place();
+    window.addEventListener('resize', onReposition);
+    const scroller = anchor?.closest('.admin-vtl-scroll');
+    scroller?.addEventListener('scroll', onReposition, { passive: true });
+    return () => {
+      window.removeEventListener('resize', onReposition);
+      scroller?.removeEventListener('scroll', onReposition);
+    };
+  }, [place, isMobile, anchor]);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLElement>('button:not([disabled])')?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [booking.id]);
+
+  useEffect(() => {
+    if (!isMobile) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isMobile]);
+
+  const titleId = `tl-detail-title-${booking.id}`;
+  const body = (
+    <>
+      <div className="tl-menu-header tl-detail-header">
+        <div>
+          <p id={titleId} className="tl-menu-title">Appointment</p>
+          <p className="tl-menu-sub">{formatLongDate(formatInTimeZone(new Date(booking.startAt), ADMIN_TIMEZONE, 'yyyy-MM-dd'))}</p>
+        </div>
+        <button type="button" className="tl-icon-btn" onClick={onClose} aria-label="Close appointment">
+          <X width={16} height={16} aria-hidden />
+        </button>
+      </div>
+      <div className="tl-detail-body">
+        <BookingTicket
+          booking={booking}
+          barber={barber}
+          index={0}
+          nowMs={nowMs}
+          onExpand={() => onExpand(booking)}
+          onStatusChange={onStatusChange}
+          onClientProfile={onClientProfile}
+          isClientProfileLoading={isClientProfileLoading}
+          isPreview={isPreview}
+          canMutateBooking={canMutateBooking}
+          canChangeService={canChangeService}
+          actionRoleScope={actionRoleScope}
+        />
+      </div>
+    </>
+  );
+
+  if (isMobile) {
+    return createPortal(
+      <div className="admin-vtl-bottom-sheet-backdrop tl-sheet-backdrop tl-detail-backdrop" onClick={onClose}>
+        <div
+          ref={dialogRef}
+          className="admin-vtl-bottom-sheet tl-sheet tl-detail tl-detail--sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <span className="tl-sheet-grip" aria-hidden="true" />
+          {body}
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+
+  return createPortal(
+    <>
+      <div className="tl-detail-scrim" aria-hidden="true" onClick={onClose} />
+      <div
+        ref={dialogRef}
+        className="tl-popover tl-detail tl-detail--popover"
+        role="dialog"
+        aria-labelledby={titleId}
+        style={pos ? { top: pos.top, left: pos.left, maxHeight: pos.maxHeight } : { visibility: 'hidden' }}
+        onClick={(event) => event.stopPropagation()}
+      >
+        {body}
+      </div>
+    </>,
+    document.body,
+  );
+}
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -1373,7 +1811,7 @@ function TodayTimeline({
   onBookingClick,
   scrollContainerRef,
   onGoToNextDay,
-  nextDayShortLabel,
+  onSelectDate,
   floatingTopRight,
   onClientProfileIntercept,
   previewSwipe = false,
@@ -1382,6 +1820,7 @@ function TodayTimeline({
   onFocusBookingHandled,
   sessionBarberId = null,
   canManageBookings = true,
+  showHeader = true,
 }: TodayTimelineProps) {
   const localScrollRef = useRef<HTMLDivElement | null>(null);
   const activeScrollRef = scrollContainerRef ?? localScrollRef;
@@ -1395,11 +1834,19 @@ function TodayTimeline({
   reduceMotionRef.current = reduceMotion;
   const onInitialNowScrollRef = useRef(onInitialNowScroll);
   onInitialNowScrollRef.current = onInitialNowScroll;
+  const isMobile = useMediaQuery(MOBILE_QUERY);
 
   const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
-  const [expandedSlotKey, setExpandedSlotKey] = useState<string | null>(null);
+  const [detail, setDetail] = useState<{ bookingId: string; anchor: HTMLElement | null } | null>(null);
+  const [statusOverrides, setStatusOverrides] = useState<Record<string, string>>({});
+  const [hiddenColumnKeys, setHiddenColumnKeys] = useState<Set<string>>(() => new Set());
   const [clientPanelId, setClientPanelId] = useState<string | null>(null);
   const [clientProfileLoadingBookingId, setClientProfileLoadingBookingId] = useState<string | null>(null);
+
+  // Fresh data from the server replaces optimistic status changes.
+  useEffect(() => {
+    setStatusOverrides({});
+  }, [bookings]);
 
   const handleClientProfile = useCallback(async (booking: TimelineBooking) => {
     if (onClientProfileIntercept) {
@@ -1415,37 +1862,97 @@ function TodayTimeline({
     }
   }, [onClientProfileIntercept]);
 
-  const handleAvatarClick = useCallback((slotKey: string, booking: TimelineBooking) => {
-    setExpandedSlotKey(slotKey);
-    setActiveBookingId((prev) => (prev === booking.id ? null : booking.id));
+  const closeDetail = useCallback(() => {
+    setDetail((current) => {
+      if (current?.anchor && document.contains(current.anchor)) {
+        current.anchor.focus({ preventScroll: true });
+      }
+      return null;
+    });
+    setActiveBookingId(null);
   }, []);
 
-  const handleSlotToggle = useCallback((slotKey: string) => {
-    setExpandedSlotKey((prev) => (prev === slotKey ? null : slotKey));
+  const openDetail = useCallback((booking: TimelineBooking, anchor: HTMLElement) => {
+    setActiveBookingId(booking.id);
+    setDetail((current) => (current?.bookingId === booking.id ? null : { bookingId: booking.id, anchor }));
   }, []);
 
   const handleExpand = useCallback(
     (booking: TimelineBooking) => {
       onBookingClick(booking);
-      setExpandedSlotKey(null);
+      setDetail(null);
       setActiveBookingId(null);
     },
-    [onBookingClick]
+    [onBookingClick],
   );
+
+  const handleStatusChange = useCallback((bookingId: string, status: string) => {
+    setStatusOverrides((current) => ({ ...current, [bookingId]: status }));
+  }, []);
 
   // Close on ESC
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setExpandedSlotKey(null);
-        setActiveBookingId(null);
-      }
+      if (e.key === 'Escape') closeDetail();
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, []);
+  }, [closeDetail]);
 
-  // Deep-link: expand the hour slot and scroll to the booking card.
+  const clock = useAdminClock();
+  const todayLondon = formatInTimeZone(new Date(clock.nowMs()), ADMIN_TIMEZONE, 'yyyy-MM-dd');
+  const isToday = selectedDate === todayLondon;
+
+  const [nowDayMinute, setNowDayMinute] = useState<number | null>(() =>
+    isToday ? getLondonMinuteOfDay(new Date(clock.nowMs())) : null,
+  );
+  const [nowTimeLabel, setNowTimeLabel] = useState<string>(() =>
+    isToday ? getCurrentLondonTimeLabel(clock.nowMs()) : '',
+  );
+
+  useEffect(() => {
+    if (!isToday) {
+      setNowDayMinute(null);
+      setNowTimeLabel('');
+      return;
+    }
+    const tick = () => {
+      setNowDayMinute(getLondonMinuteOfDay(new Date(clock.nowMs())));
+      setNowTimeLabel(getCurrentLondonTimeLabel(clock.nowMs()));
+    };
+    tick();
+    if (clock.frozen) return;
+    const id = window.setInterval(tick, NOW_REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, [clock, isToday, selectedDate]);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const nowMs = useMemo(() => (isToday ? clock.nowMs() : null), [clock, nowDayMinute, isToday]);
+
+  const allColumns = useMemo(
+    () => buildColumns(barbers, bookings, timeBlocks, selectedDate),
+    [barbers, bookings, timeBlocks, selectedDate],
+  );
+  const columns = useMemo(() => {
+    const visible = allColumns.filter((column) => !hiddenColumnKeys.has(column.key));
+    return visible.length > 0 ? visible : allColumns;
+  }, [allColumns, hiddenColumnKeys]);
+  const range = useMemo(() => computeRange(columns, nowDayMinute), [columns, nowDayMinute]);
+  const openLabel = useMemo(() => getOpenLabel(allColumns), [allColumns]);
+
+  const toggleColumn = useCallback((key: string) => {
+    setHiddenColumnKeys((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+  const showAllColumns = useCallback(() => setHiddenColumnKeys(new Set()), []);
+
+  const nowInRange = nowDayMinute !== null && nowDayMinute >= range.start && nowDayMinute <= range.end;
+
+  // Deep-link: scroll to the booking card and highlight it.
   useEffect(() => {
     if (!focusBookingId || isLoading) return;
     if (handledFocusBookingIdRef.current === focusBookingId) return;
@@ -1453,15 +1960,12 @@ function TodayTimeline({
     const booking = bookings.find((entry) => entry.id === focusBookingId);
     if (!booking) return;
 
-    const slotKey = formatInTimeZone(new Date(booking.startAt), ADMIN_TIMEZONE, 'HH:mm');
     handledFocusBookingIdRef.current = focusBookingId;
     hasScrolledToNow.current = true;
-    setExpandedSlotKey(slotKey);
     setActiveBookingId(focusBookingId);
 
     // Look inside this timeline first: a page can show more than one.
     const scope: ParentNode = activeScrollRef.current ?? document;
-    const slotEl = scope.querySelector(`[data-vtl-slot="${slotKey}"]`) as HTMLElement | null;
     const reveal = (el: HTMLElement) => {
       const container = activeScrollRef.current;
       if (containFocusScroll && container) {
@@ -1471,11 +1975,10 @@ function TodayTimeline({
         el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
       }
     };
-    if (slotEl) reveal(slotEl);
 
     let attempts = 0;
     const timeoutId = window.setTimeout(function revealFocusedCard() {
-      const card = scope.querySelector(`[data-booking-id="${focusBookingId}"]`) as HTMLElement | null;
+      const card = scope.querySelector(`.tl-card[data-booking-id="${focusBookingId}"]`) as HTMLElement | null;
       if (!card && attempts < 20) {
         attempts += 1;
         window.setTimeout(revealFocusedCard, 150);
@@ -1507,44 +2010,14 @@ function TodayTimeline({
     }
   }, [focusBookingId]);
 
-  const clock = useAdminClock();
-  const todayLondon = formatInTimeZone(new Date(clock.nowMs()), ADMIN_TIMEZONE, 'yyyy-MM-dd');
-  const isToday = selectedDate === todayLondon;
-
-  const [nowMinute, setNowMinute] = useState<number | null>(() =>
-    isToday ? getCurrentLondonMinute(clock.nowMs()) : null
-  );
-  const [nowTimeLabel, setNowTimeLabel] = useState<string>(() =>
-    isToday ? getCurrentLondonTimeLabel(clock.nowMs()) : ''
-  );
-
-  useEffect(() => {
-    if (!isToday) {
-      setNowMinute(null);
-      setNowTimeLabel('');
-      return;
-    }
-    const tick = () => {
-      setNowMinute(getCurrentLondonMinute(clock.nowMs()));
-      setNowTimeLabel(getCurrentLondonTimeLabel(clock.nowMs()));
-    };
-    tick();
-    if (clock.frozen) return;
-    const id = window.setInterval(tick, NOW_REFRESH_MS);
-    return () => window.clearInterval(id);
-  }, [clock, isToday, selectedDate]);
-
-  // nowMs drives the progress animation in BarberAvatarPin. It is recomputed
-  // every 15 s when nowMinute updates so Framer Motion gets fresh remaining-
-  // duration values and continues each avatar's linear animation smoothly —
-  // no requestAnimationFrame loop required between ticks.
+  const jumpToNow = useCallback(() => {
+    const el = nowRowRef.current;
+    const container = activeScrollRef.current;
+    if (!el || !container) return;
+    containedNowScrollRef.current?.();
+    containedNowScrollRef.current = scrollContainerToRow(container, el, reduceMotionRef.current);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const nowMs = useMemo(() => (isToday ? clock.nowMs() : null), [clock, nowMinute, isToday]);
-
-  const items = useMemo(
-    () => buildSlotList(barbers, bookings, timeBlocks, nowMinute),
-    [barbers, bookings, timeBlocks, nowMinute]
-  );
+  }, []);
 
   useEffect(() => {
     if (!isToday || !allowInitialNowScroll || hasScrolledToNow.current || focusBookingId) return;
@@ -1589,84 +2062,173 @@ function TodayTimeline({
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allowInitialNowScroll, containInitialNowScroll, focusBookingId, isToday, items]);
+  }, [allowInitialNowScroll, containInitialNowScroll, focusBookingId, isToday, nowInRange]);
 
   useEffect(() => () => containedNowScrollRef.current?.(), []);
 
   useEffect(() => {
     hasScrolledToNow.current = false;
+    setDetail(null);
+    setActiveBookingId(null);
   }, [selectedDate]);
 
-  // Close expansion when clicking the empty scroll area
   const handleScrollClick = useCallback(() => {
-    setExpandedSlotKey(null);
-    setActiveBookingId(null);
-  }, []);
+    if (detail) closeDetail();
+  }, [detail, closeDetail]);
 
   if (isLoading) {
     return <SkeletonVerticalTimeline />;
   }
 
   const hasAnyBookings = bookings.length > 0;
-  const nextDayA11y = nextDayShortLabel ? `Next day — ${nextDayShortLabel}` : 'Next day';
+  const rangeMinutes = range.end - range.start;
+  const ticks: number[] = [];
+  for (let minute = range.start; minute < range.end; minute += GRID_STEP_MINUTES) ticks.push(minute);
+
+  const detailBooking = detail ? bookings.find((booking) => booking.id === detail.bookingId) ?? null : null;
+  const detailColumn = detailBooking
+    ? allColumns.find((column) => column.bookings.some((placed) => placed.booking.id === detailBooking.id))
+    : undefined;
+  const detailCanMutate = detailBooking
+    ? canManageBookings || Boolean(sessionBarberId && detailBooking.barberId === sessionBarberId)
+    : false;
+
+  const gridStyle = {
+    '--tl-cols': columns.length,
+    '--tl-range': rangeMinutes,
+  } as React.CSSProperties;
 
   return (
     <section
-      className="admin-vtl tl"
-      aria-label={`Timeline for ${selectedDate}`}
+      className={`admin-vtl tl tl-v2${isSearchActive ? ' tl-v2--filtered' : ''}`}
+      aria-label={`Booking calendar for ${formatLongDate(selectedDate)}`}
       data-tl-motion={reduceMotion || clock.frozen ? undefined : 'on'}
+      data-timeline-version="2"
     >
-      {floatingTopRight ? (
-        <div className="admin-vtl-floating-slot">{floatingTopRight}</div>
+      {showHeader ? (
+        <CalendarHeader
+          selectedDate={selectedDate}
+          todayDate={todayLondon}
+          openLabel={openLabel}
+          columns={allColumns}
+          hiddenColumnKeys={hiddenColumnKeys}
+          onToggleColumn={toggleColumn}
+          onShowAllColumns={showAllColumns}
+          onSelectDate={onSelectDate}
+          onGoToNextDay={onGoToNextDay}
+          onJumpToNow={nowInRange ? jumpToNow : undefined}
+        />
       ) : null}
-      <div className="admin-vtl-scroll" ref={activeScrollRef} onClick={handleScrollClick}>
+      {floatingTopRight ? <div className="admin-vtl-floating-slot">{floatingTopRight}</div> : null}
+      <div className="admin-vtl-scroll tl-cal-scroll" ref={activeScrollRef} onClick={handleScrollClick}>
+        <div className="tl-cal" style={gridStyle} role="grid" aria-label="Appointments by barber">
+          <div className="tl-cal-head" role="row">
+            <div className="tl-cal-corner" aria-hidden="true" />
+            {columns.map((column) => (
+              <ColumnHead key={column.key} column={column} />
+            ))}
+          </div>
+
+          <div className="tl-cal-body">
+            <div className="tl-cal-gutter" aria-hidden="true">
+              {ticks.map((minute) => {
+                const isHour = minute % 60 === 0;
+                return (
+                  <span
+                    key={minute}
+                    className={`tl-tick${isHour ? ' tl-tick--hour' : ''}${minute === range.start ? ' tl-tick--first' : ''}`}
+                    style={yStyle(minute, minute, range.start)}
+                  >
+                    {isHour ? formatDayMinute(minute) : String(minute % 60)}
+                  </span>
+                );
+              })}
+            </div>
+
+            {columns.map((column) => (
+              <div
+                key={column.key}
+                className={`tl-col${column.shift === null ? ' tl-col--off' : ''}`}
+                role="gridcell"
+                aria-label={`${column.barber.name}: ${column.bookings.length} appointment${column.bookings.length === 1 ? '' : 's'}`}
+              >
+                {getOffSegments(column, range).map((segment) => (
+                  <span
+                    key={`off-${segment.start}`}
+                    className="tl-off"
+                    style={yStyle(segment.start, segment.end, range.start)}
+                    aria-hidden="true"
+                  >
+                    {segment.label ? <span className="tl-off-label">{segment.label}</span> : null}
+                  </span>
+                ))}
+                {column.blocks.map(({ block, start, end }) => {
+                  const clippedStart = Math.max(range.start, start);
+                  const clippedEnd = Math.min(range.end, end);
+                  if (clippedEnd <= clippedStart) return null;
+                  return (
+                    <span
+                      key={`${block.id}-${column.key}`}
+                      className="tl-off tl-off--block"
+                      style={yStyle(clippedStart, clippedEnd, range.start)}
+                      title={`${block.title}, ${formatDayMinute(start)}–${formatDayMinute(end)}`}
+                    >
+                      <span className="tl-off-label">{block.title}</span>
+                    </span>
+                  );
+                })}
+                {column.bookings.map((placed) => (
+                  <CalendarCard
+                    key={placed.booking.id}
+                    placed={placed}
+                    rangeStart={range.start}
+                    nowMs={nowMs}
+                    statusOverride={statusOverrides[placed.booking.id]}
+                    isActive={activeBookingId === placed.booking.id}
+                    isSearchActive={isSearchActive}
+                    onOpen={openDetail}
+                  />
+                ))}
+              </div>
+            ))}
+
+            {nowInRange && nowDayMinute !== null ? (
+              <div
+                key="now-indicator"
+                ref={nowRowRef}
+                className="tl-now-anchor"
+                style={yStyle(nowDayMinute, nowDayMinute, range.start)}
+              >
+                <NowRow timeLabel={nowTimeLabel || formatDayMinute(nowDayMinute)} />
+              </div>
+            ) : null}
+          </div>
+        </div>
         {!hasAnyBookings ? (
-          <div className="admin-vtl-empty-overlay" aria-live="polite">
+          <div className="admin-vtl-empty-overlay tl-cal-empty" aria-live="polite">
             <p>This day is completely free</p>
           </div>
         ) : null}
-        {items.map((item, idx) => {
-          if (item.kind === 'now') {
-            return (
-              <div key="now-indicator" ref={nowRowRef}>
-                <NowRow timeLabel={nowTimeLabel || item.timeLabel} />
-              </div>
-            );
-          }
-          return (
-            <SlotRow
-              key={item.slot.timeLabel + idx}
-              slotKey={item.slot.timeLabel}
-              slot={item.slot}
-              nowMs={nowMs}
-              isExpanded={expandedSlotKey === item.slot.timeLabel}
-              activeBookingId={activeBookingId}
-              onAvatarClick={handleAvatarClick}
-              onSlotToggle={handleSlotToggle}
-              onExpand={handleExpand}
-              onClientProfile={handleClientProfile}
-              clientProfileLoadingBookingId={clientProfileLoadingBookingId}
-              isSearchActive={isSearchActive}
-              previewSwipe={previewSwipe}
-              sessionBarberId={sessionBarberId}
-              canManageBookings={canManageBookings}
-            />
-          );
-        })}
       </div>
 
-      {onGoToNextDay && (
-        <button
-          type="button"
-          className="admin-vtl-next-day-btn"
-          onClick={onGoToNextDay}
-          aria-label={nextDayA11y}
-          title={nextDayShortLabel ? `Next day — ${nextDayShortLabel}` : 'Next day'}
-        >
-          <span>{nextDayShortLabel ?? 'Next day'}</span>
-          <ArrowRight className="admin-vtl-next-day-icon" aria-hidden />
-        </button>
-      )}
+      {detailBooking ? (
+        <BookingDetail
+          booking={statusOverrides[detailBooking.id] ? { ...detailBooking, status: statusOverrides[detailBooking.id] } : detailBooking}
+          barber={detailColumn?.barber ?? { id: detailBooking.barberId ?? '', name: detailBooking.barber.name }}
+          anchor={detail?.anchor ?? null}
+          isMobile={isMobile}
+          nowMs={nowMs}
+          onClose={closeDetail}
+          onExpand={handleExpand}
+          onStatusChange={handleStatusChange}
+          onClientProfile={handleClientProfile}
+          isClientProfileLoading={clientProfileLoadingBookingId === detailBooking.id}
+          isPreview={previewSwipe}
+          canMutateBooking={detailCanMutate}
+          canChangeService={canManageBookings && detailCanMutate}
+          actionRoleScope={canManageBookings ? 'shop' : 'barber'}
+        />
+      ) : null}
 
       {clientPanelId && (
         <ClientProfilePanel
