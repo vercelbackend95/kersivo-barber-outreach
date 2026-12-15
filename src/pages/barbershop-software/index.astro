@@ -28,7 +28,10 @@ import {
   KBS_FACTS,
   KBS_FAQ_TITLE,
   KBS_FAQS,
+  KBS_GUARANTEE,
+  KBS_GUARANTEE_TITLE,
   KBS_HERO,
+  KBS_SCREENS,
   KBS_NUMBERS_NOTE,
   KBS_PAGE_PATH,
   KBS_PLANS,
@@ -45,14 +48,12 @@ const HG = '/demo/heritage-grooming/assets/img';
 
 // Scene props (decorative, aria-hidden).
 const DMS = ['Got anything at 3?', 'Can I move to Saturday?', 'Is Kit in tomorrow?', 'Missed call · 2'];
-const CHAIRS = [
-  'work-arthur-fade',
-  'work-kit-scissors',
-  'work-rafi-beard',
-  'work-arthur-mirror',
-  'work-kit-clipper-comb',
-  'work-rafi-neckline',
+const PHONES = [
+  { wall: 'room-1600.webp', time: '09:41', date: 'Thursday 8 October', kind: 'mail', app: 'Email', title: 'Booking confirmed', body: 'Skin fade with Kit · Sat 14:30' },
+  { wall: 'chairs-960.webp', time: '14:30', date: 'Friday 9 October', kind: 'sms', app: 'Messages', title: 'See you tomorrow', body: 'Reminder: 14:30 with Kit at the shop' },
+  { wall: 'shelf-960.webp', time: '14:28', date: 'Saturday 10 October', kind: 'ok', app: 'KERSIVO', title: 'Client arrived', body: 'Marked in the diary · on time' },
 ];
+const CHAIRS = 6;
 ---
 
 <LandingLayout
@@ -81,17 +82,14 @@ const CHAIRS = [
       <span class="kbs-hud__bar"><span data-kbs-hud-bar></span></span>
     </div>
 
-    <!-- Opening shot: titles over the product set; the camera pushes in on scroll -->
+    <!-- Opening: black screen and the title, then the curtain parts on the set (stump, laptop, phone) -->
     <section class="kbs-hero" aria-labelledby="kbs-hero-title" data-kbs-hero>
       <div class="kbs-hero__pin" data-kbs-hero-pin>
-        <span class="kbs-hero__bar kbs-hero__bar--top" aria-hidden="true" data-kbs-letterbox></span>
-        <span class="kbs-hero__bar kbs-hero__bar--bottom" aria-hidden="true" data-kbs-letterbox></span>
         <span class="kbs-hero__light" aria-hidden="true" data-kbs-light></span>
-        <span class="kbs-grain" aria-hidden="true"></span>
 
-        <div class="kbs-wrap kbs-hero__inner" data-kbs-hero-inner>
+        <div class="kbs-wrap kbs-hero__copy" data-kbs-hero-inner>
           <p class="kbs-eyebrow" data-kbs-enter><i aria-hidden="true"></i>{KBS_HERO.eyebrow}</p>
-          <h1 id="kbs-hero-title" class="kbs-hero__title">
+          <h1 id="kbs-hero-title" class="kbs-hero__title" data-kbs-hero-title>
             {KBS_HERO.titleLines.map((line, i) => (
               <span class="kbs-hero__line">
                 <span class:list={['kbs-hero__line-inner', { 'kbs-red': i === 1 }]} data-kbs-rise>{line}</span>
@@ -106,32 +104,57 @@ const CHAIRS = [
             </a>
             <a class="kbs-link" href="#story">{KBS_HERO.secondary} <span aria-hidden="true">↓</span></a>
           </div>
-          <ul class="kbs-hero__chips" data-kbs-enter>
-            {KBS_HERO.chips.map((chip) => <li>{chip}</li>)}
-          </ul>
         </div>
 
-        <div class="kbs-set" aria-hidden="true" data-kbs-set>
-          <div class="kbs-set__browser kbs-frame" data-kbs-set-browser>
-            <div class="kbs-frame__bar"><span class="kbs-frame__dots"><i></i><i></i><i></i></span><span class="kbs-frame__url">yourbarbershop.co.uk</span></div>
-            <img
-              src={`${IMG}/site-desktop.webp`}
-              srcset={`${IMG}/site-desktop-960.webp 960w, ${IMG}/site-desktop.webp 1600w`}
-              sizes="(max-width: 900px) 92vw, 960px"
-              width="1600"
-              height="950"
-              alt=""
-              fetchpriority="high"
-              decoding="async"
-            />
+        <div class="kbs-scene" data-kbs-scene>
+          <div class="kbs-scene__set" aria-hidden="true" data-kbs-set>
+            <div class="kbs-laptop" data-kbs-laptop>
+              <div class="kbs-laptop__lid">
+                <span class="kbs-laptop__cam"></span>
+                <div class="kbs-laptop__screen" data-kbs-film data-kbs-screens={JSON.stringify(KBS_SCREENS.map(({ tag, cursor, focus }) => ({ tag, cursor, focus })))}>
+                  <div class="kbs-film__cam" data-kbs-film-cam>
+                    {KBS_SCREENS.map((s, i) => (
+                      <img
+                        class:list={['kbs-film__shot', { 'is-on': i === 0 }]}
+                        src={`${IMG}/${s.img}.webp`}
+                        width="1440"
+                        height="900"
+                        alt=""
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        data-kbs-shot={i}
+                      />
+                    ))}
+                  </div>
+                  <span class="kbs-film__focus" data-kbs-film-focus></span>
+                  <span class="kbs-film__cursor" data-kbs-film-cursor>
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4.5 2.8v16.6l4.3-4.1 2.9 6.4 3-1.4-2.9-6.3h6z"></path></svg>
+                  </span>
+                  <span class="kbs-film__tag" data-kbs-film-tag><i></i><span data-kbs-film-tag-text>{KBS_SCREENS[0].tag}</span></span>
+                  <span class="kbs-film__glare"></span>
+                </div>
+              </div>
+              <div class="kbs-laptop__base"><span></span></div>
+            </div>
+            <div class="kbs-iphone kbs-iphone--hero" data-kbs-hero-phone>
+              <span class="kbs-iphone__btn kbs-iphone__btn--a"></span><span class="kbs-iphone__btn kbs-iphone__btn--b"></span><span class="kbs-iphone__btn kbs-iphone__btn--p"></span>
+              <div class="kbs-iphone__screen">
+                <span class="kbs-iphone__island"></span>
+                <img src={`${IMG}/book-mobile.webp`} width="780" height="1688" alt="" decoding="async" />
+              </div>
+            </div>
           </div>
-          <div class="kbs-set__dash kbs-frame" data-kbs-set-dash>
-            <img src={`${IMG}/admin-reports.webp`} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
-          </div>
-          <div class="kbs-set__phone kbs-device" data-kbs-set-phone>
-            <img src={`${IMG}/site-mobile.webp`} width="780" height="1608" alt="" loading="lazy" decoding="async" />
-          </div>
+          <img class="kbs-scene__stump" src={`${IMG}/stump.webp`} srcset={`${IMG}/stump-1200.webp 1200w, ${IMG}/stump.webp 2400w`} sizes="100vw" width="2400" height="1000" alt="" aria-hidden="true" decoding="async" data-kbs-stump />
+          <button type="button" class="kbs-film__pause" aria-pressed="false" data-kbs-film-pause>
+            <span class="kbs-film__pause-icon" aria-hidden="true"></span><span data-kbs-film-pause-label>Pause the screen</span>
+          </button>
         </div>
+
+        <div class="kbs-curtain" aria-hidden="true" data-kbs-curtain>
+          <span class="kbs-curtain__panel kbs-curtain__panel--a" data-kbs-curtain-a></span>
+          <span class="kbs-curtain__panel kbs-curtain__panel--b" data-kbs-curtain-b></span>
+        </div>
+        <span class="kbs-grain" aria-hidden="true"></span>
       </div>
     </section>
 
@@ -178,7 +201,7 @@ const CHAIRS = [
                 {(a.id === 'website' || a.id === 'diary') && <p class="kbs-note kbs-act__note" data-kbs-fade>{KBS_DEMO_NOTE}</p>}
               </div>
 
-              <div class="kbs-stage" aria-hidden="true" data-kbs-stage>
+              <div class:list={['kbs-stage', { 'kbs-stage--bare': a.id === 'reminders' || a.id === 'price' }]} aria-hidden={a.id === 'price' ? undefined : 'true'} data-kbs-stage>
                 <span class="kbs-stage__glow"></span>
 
                 {a.id === 'direct' && (
@@ -224,14 +247,22 @@ const CHAIRS = [
                 )}
 
                 {a.id === 'reminders' && (
-                  <div class="kbs-lock" style={`--wall:url(${HG}/room-1600.webp)`}>
-                    <p class="kbs-lock__time">09:41</p>
-                    <p class="kbs-lock__date">Friday</p>
-                    <ul class="kbs-notes">
-                      <li class="kbs-notif" data-kbs-notif><span class="kbs-notif__app">Email</span><b>Booking confirmed</b><span>Skin fade with Kit · Sat 14:30</span></li>
-                      <li class="kbs-notif" data-kbs-notif><span class="kbs-notif__app">SMS</span><b>See you tomorrow</b><span>Reminder: 14:30 with Kit</span></li>
-                      <li class="kbs-notif kbs-notif--ok" data-kbs-notif><span class="kbs-notif__app">Diary</span><b>Arrived</b><span>Saturday · 14:28</span></li>
-                    </ul>
+                  <div class="kbs-phones">
+                    {PHONES.map((ph, i) => (
+                      <div class={`kbs-iphone kbs-iphone--float kbs-iphone--${i}`} data-kbs-float={i}>
+                        <span class="kbs-iphone__btn kbs-iphone__btn--a"></span><span class="kbs-iphone__btn kbs-iphone__btn--b"></span><span class="kbs-iphone__btn kbs-iphone__btn--p"></span>
+                        <div class="kbs-iphone__screen kbs-iphone__screen--lock" style={`--wall:url(${HG}/${ph.wall})`}>
+                          <span class="kbs-iphone__island"></span>
+                          <p class="kbs-iphone__time">{ph.time}</p>
+                          <p class="kbs-iphone__date">{ph.date}</p>
+                          <div class="kbs-notif" data-kbs-notif>
+                            <span class="kbs-notif__app"><b class={`kbs-notif__icon kbs-notif__icon--${ph.kind}`}></b>{ph.app}<small>now</small></span>
+                            <b>{ph.title}</b>
+                            <span>{ph.body}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
 
@@ -260,17 +291,26 @@ const CHAIRS = [
                 )}
 
                 {a.id === 'price' && (
-                  <div class="kbs-price">
-                    <p class="kbs-price__tag"><span class="kbs-price__cur">£</span><b>39</b><small>per month<br />per location</small></p>
-                    <ul class="kbs-chairs">
-                      {CHAIRS.map((c, i) => (
-                        <li class="kbs-chair" data-kbs-chair>
-                          <img src={`${HG}/${c}-500.webp`} width="500" height="670" alt="" loading="lazy" decoding="async" />
-                          <span>Barber {i + 1}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p class="kbs-price__meter"><span data-kbs-chair-count>6</span> barbers · <b>+£0</b> per barber</p>
+                  <div class="kbs-gold-wrap" data-kbs-gold-wrap>
+                    <article class="kbs-gold" data-kbs-gold>
+                      <span class="kbs-gold__shine" aria-hidden="true" data-kbs-gold-shine></span>
+                      <div class="kbs-gold__top">
+                        <span class="kbs-gold__brand">KERSIVO</span>
+                        <span class="kbs-gold__kind">Full KERSIVO · Barbershop card</span>
+                      </div>
+                      <span class="kbs-gold__chip" aria-hidden="true"></span>
+                      <p class="kbs-gold__price"><span>£</span><b>39</b><small>per month<br />per location</small></p>
+                      <div class="kbs-gold__meter">
+                        <span class="kbs-gold__label">Barbers</span>
+                        <span class="kbs-gold__count"><b data-kbs-chair-count>{CHAIRS}</b></span>
+                        <span class="kbs-gold__dots" aria-hidden="true">{Array.from({ length: CHAIRS }, () => <i data-kbs-chair></i>)}</span>
+                        <span class="kbs-gold__plus">+£0 per barber</span>
+                      </div>
+                      <div class="kbs-gold__promise">
+                        <span class="kbs-gold__seal" aria-hidden="true">✓</span>
+                        <p><b>{KBS_GUARANTEE_TITLE}</b>{KBS_GUARANTEE}</p>
+                      </div>
+                    </article>
                   </div>
                 )}
               </div>

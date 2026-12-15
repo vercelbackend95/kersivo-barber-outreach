@@ -69,7 +69,7 @@ describe('/barbershop-software (the KERSIVO story)', () => {
     expect(KBS_ACTS.map((a) => a.id)).toEqual(['direct', 'website', 'booking', 'reminders', 'diary', 'numbers', 'price']);
     expect(page).toContain('<h2 id={`kbs-act-${a.id}`}');
     // Real product shots exist on disk.
-    for (const f of ['site-desktop', 'site-desktop-960', 'site-mobile', 'book-mobile', 'admin-dashboard', 'admin-reports', 'admin-team']) {
+    for (const f of ['site-desktop', 'site-desktop-960', 'site-mobile', 'book-mobile', 'admin-dashboard', 'admin-reports', 'admin-team', 'screen-dashboard', 'screen-team', 'screen-reports', 'screen-sales', 'stump', 'stump-1200']) {
       expect(() => read(`../../../public/landing/barbershop-software/${f}.webp`)).not.toThrow();
     }
   });
@@ -89,5 +89,17 @@ describe('/barbershop-software (the KERSIVO story)', () => {
     expect(page).toContain("prefers-reduced-motion: reduce");
     expect(page).toContain('{KBS_ANSWER}');
     expect(page).toContain('{faq.answer}');
+  });
+
+  it('keeps the moving laptop screen pausable and smooth scroll off under reduced motion', () => {
+    // WCAG 2.2.2: the looping screen has a real button that stops it.
+    expect(page).toContain('data-kbs-film-pause');
+    expect(page).toContain('aria-pressed="false"');
+    expect(story).toContain("pauseBtn.setAttribute('aria-pressed'");
+    // Lenis starts only after the reduced-motion early return.
+    expect(story.indexOf('new Lenis(')).toBeGreaterThan(story.indexOf("if (reduced) {"));
+    expect(story).toContain('lenis.destroy()');
+    // The H1 is plain server HTML: the curtain only shows while the opening plays.
+    expect(page).toContain('<h1 id="kbs-hero-title"');
   });
 });

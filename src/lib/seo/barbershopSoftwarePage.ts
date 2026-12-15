@@ -120,6 +120,28 @@ export const KBS_ACTS: readonly KbsAct[] = [
   },
 ];
 
+/** Act 07 card: the approved refund wording, word for word (src/content/offer.ts). */
+export const KBS_GUARANTEE_TITLE = 'Our delivery promise';
+export const KBS_GUARANTEE = offer.billing.refund;
+
+/** The laptop film in the opening shot: real dashboard screens of the demo shop, one per sidebar section. */
+export type KbsScreen = {
+  id: 'bookings' | 'team' | 'reports' | 'sales';
+  img: string;
+  tag: string;
+  /** Sidebar item the cursor clicks, in % of the screen. */
+  cursor: { x: number; y: number };
+  /** Area the camera eases towards, in % of the screen (x, y, w, h). */
+  focus: { x: number; y: number; w: number; h: number };
+};
+
+export const KBS_SCREENS: readonly KbsScreen[] = [
+  { id: 'bookings', img: 'screen-dashboard', tag: 'Bookings · today, live', cursor: { x: 6, y: 18 }, focus: { x: 21, y: 28, w: 78, h: 10 } },
+  { id: 'team', img: 'screen-team', tag: 'Team · who is on shift', cursor: { x: 5.5, y: 22 }, focus: { x: 39, y: 46, w: 61, h: 50 } },
+  { id: 'reports', img: 'screen-reports', tag: 'Reports · against last period', cursor: { x: 6, y: 26 }, focus: { x: 22, y: 26, w: 77, h: 64 } },
+  { id: 'sales', img: 'screen-sales', tag: 'Sales · retail orders', cursor: { x: 5.5, y: 52.5 }, focus: { x: 20, y: 12, w: 79, h: 82 } },
+];
+
 /** Captions under the real product shots: every screen is the fictional demo shop. */
 export const KBS_DEMO_NOTE = `Real KERSIVO screens. ${offer.demo.fictional}`;
 
