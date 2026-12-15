@@ -1719,8 +1719,9 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 /* ── Appointment cards ─────────────────────────────────────────────────────── */
 
 .tl-card {
-  --tl-c: #7c3aed;
-  --tl-ink: #fff;
+  --tl-c: #8463ad;
+  --tl-fill: #e7dff3;
+  --tl-ink: #1c1f25;
   --tl-gap: 3px;
   position: absolute;
   z-index: 2;
@@ -1737,16 +1738,9 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   padding: 0.3125rem 0.4375rem 0.3125rem 0.75rem;
   overflow: hidden;
   border: 0;
-  border-radius: 6px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, #fff 10%, var(--tl-c)) 0%,
-    var(--tl-c) 45%,
-    color-mix(in srgb, #000 14%, var(--tl-c)) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 4px 14px -6px color-mix(in srgb, var(--tl-c) 70%, transparent);
+  border-radius: 4px;
+  background: var(--tl-fill);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   font: inherit;
   text-align: left;
   color: var(--tl-ink);
@@ -1761,26 +1755,24 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 3px;
-  background: color-mix(in srgb, #000 32%, var(--tl-c));
+  width: 4px;
+  background: var(--tl-c);
 }
 
-/* Saturated fills in the spirit of the sidebar launch CTA, picked per service.
-   Every colour keeps white text at WCAG AA (>= 4.5:1 on the base colour). */
-.tl-card--c0 { --tl-c: #e11d48; }
-.tl-card--c1 { --tl-c: #0f766e; }
-.tl-card--c2 { --tl-c: #7c3aed; }
-.tl-card--c3 { --tl-c: #c2410c; }
-.tl-card--c4 { --tl-c: #2563eb; }
-.tl-card--c5 { --tl-c: #c026d3; }
+/* Matte palette, picked per service: soft fill + muted accent bar, dark text (AA on every fill).
+   c0 uses the KERSIVO brand red as its accent. */
+.tl-card--c0 { --tl-fill: #f7dde1; --tl-c: var(--tl-brand); }
+.tl-card--c1 { --tl-fill: #dce8f6; --tl-c: #4c7fb8; }
+.tl-card--c2 { --tl-fill: #d8eee4; --tl-c: #3a876d; }
+.tl-card--c3 { --tl-fill: #e7dff3; --tl-c: #8463ad; }
+.tl-card--c4 { --tl-fill: #f9e5d3; --tl-c: #be7845; }
+.tl-card--c5 { --tl-fill: #f3edd0; --tl-c: #9e8634; }
 
 .tl-card:hover {
   z-index: 3;
   transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 10px 24px -8px color-mix(in srgb, var(--tl-c) 75%, transparent);
-  filter: brightness(1.06);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.85);
+  filter: brightness(1.03);
 }
 
 .tl-card:focus-visible {
@@ -1807,7 +1799,7 @@ button.tl-week-day.is-selected:hover .tl-week-num {
     box-shadow: 0 0 0 2px var(--tl-brand), 0 0 18px 2px color-mix(in srgb, var(--tl-brand) 45%, transparent);
   }
   100% {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -1817,18 +1809,18 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 
 /* Cancelled / no-show: grey, hatched, struck through. */
 .tl-card--cancelled {
-  --tl-c: #3a3f4b;
+  --tl-fill: #e4e6ea;
+  --tl-c: #9aa1ad;
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 7px),
-    #23262e;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 7px),
+    var(--tl-fill);
 }
 
 .tl-card--cancelled .tl-card-title,
 .tl-card--cancelled .tl-card-time {
   text-decoration: line-through;
-  text-decoration-color: rgba(255, 255, 255, 0.45);
-  color: #b4bac6;
+  text-decoration-color: rgba(0, 0, 0, 0.4);
+  color: #5d636e;
 }
 
 /* In progress: KERSIVO red ring around the card. */
@@ -1836,7 +1828,7 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   box-shadow:
     0 0 0 2px #0b0c10,
     0 0 0 4px var(--tl-brand),
-    0 8px 24px -8px color-mix(in srgb, var(--tl-brand) 85%, transparent);
+    0 8px 20px -10px rgba(0, 0, 0, 0.85);
 }
 
 .tl-card-top {
@@ -1873,12 +1865,11 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   font-weight: 800;
   line-height: 1;
   color: #fff;
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
 }
 
-.tl-card-icon--paid { background: #16a34a; }
-.tl-card-icon--ok { background: #16a34a; }
-.tl-card-icon--tag { background: #be123c; }
+.tl-card-icon--paid { background: #2f8a5f; }
+.tl-card-icon--ok { background: #2f8a5f; }
+.tl-card-icon--tag { background: var(--tl-brand); }
 .tl-card-icon--cancelled { background: #6b7280; }
 
 .tl-card-title {
@@ -1888,7 +1879,7 @@ button.tl-week-day.is-selected:hover .tl-week-num {
   -webkit-line-clamp: 3;
   font-size: 0.8125rem;
   line-height: 1.3;
-  color: rgba(255, 255, 255, 0.92);
+  color: #3a3f48;
 }
 
 .tl-card-client {
@@ -1898,7 +1889,7 @@ button.tl-week-day.is-selected:hover .tl-week-num {
 
 .tl-card-service,
 .tl-card-dot {
-  color: rgba(255, 255, 255, 0.92);
+  color: #3a3f48;
 }
 
 .tl-card--sm {
