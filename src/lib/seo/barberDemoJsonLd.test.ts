@@ -78,7 +78,7 @@ describe('buildBarberDemoJsonLd', () => {
       height: 512,
     });
     expect(JSON.stringify(organization.logo)).not.toContain('logo.jpg');
-    // Footer socials first, then the off-site profiles (Capterra, GetApp, G2).
+    // Footer socials first, then the off-site profiles (Capterra, GetApp, G2, Google Business Profile).
     expect(organization.sameAs).toEqual([
       ...getFooterSocialLinks().map((link) => link.href),
       ...KERSIVO_OFF_SITE_PROFILES,
@@ -88,6 +88,7 @@ describe('buildBarberDemoJsonLd', () => {
         'https://www.capterra.com/p/10290243/KERSIVO/',
         'https://www.getapp.com/all-software/a/kersivo/',
         'https://www.g2.com/sellers/kersivo',
+        'https://maps.google.com/?cid=4455531585616091484',
       ]),
     );
     expect(organization.contactPoint).toMatchObject({

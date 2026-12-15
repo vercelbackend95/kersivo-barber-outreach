@@ -31,6 +31,8 @@ export const KERSIVO_OFF_SITE_PROFILES: readonly string[] = [
   'https://www.getapp.com/all-software/a/kersivo/',
   // G2 seller (company) profile (added 26 Nov 2026).
   'https://www.g2.com/sellers/kersivo',
+  // Google Business Profile, as a stable Maps CID link (added 15 Dec 2026).
+  'https://maps.google.com/?cid=4455531585616091484',
 ];
 
 /**
