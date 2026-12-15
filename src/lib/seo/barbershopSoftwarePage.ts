@@ -15,6 +15,12 @@ import { offer } from '@/content/offer';
 import { KERSIVO_BOOKING_DEPOSIT_GBP, SAAS_MONTHLY_GBP } from '@/lib/seo/defaults';
 
 export const KBS_PAGE_PATH = '/barbershop-software';
+
+/**
+ * Off until the founder approves the polished page (decision 15 Dec 2026). While false the page
+ * renders `noindex, follow` and stays out of the sitemap (and so IndexNow), the navigation and llms.txt.
+ */
+export const KBS_PAGE_INDEXABLE = false;
 /** Date the page content last changed (sitemap lastmod and JSON-LD dateModified). */
 export const KBS_LAST_UPDATED_ISO = '2026-12-12';
 export const KBS_PUBLISHED_ISO = '2026-12-12';

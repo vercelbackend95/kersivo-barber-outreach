@@ -5,7 +5,7 @@ export const PHOREST_ALTERNATIVE_PAGE_PATH='/phorest-alternative';
  * Search title: the query, the flat price, then the Phorest pain: no public price, every shop needs a
  * quote (phorestFacts: monthly subscription is quote-only). Audit P2-3.
  */
-export const PHOREST_ALTERNATIVE_TITLE='Phorest Alternative UK: £39 Flat, No Quote Needed';
+export const PHOREST_ALTERNATIVE_TITLE='Phorest Alternative UK for Barbershops | KERSIVO';
 export const PHOREST_ALTERNATIVE_DESCRIPTION='Phorest is salon software priced by quote. KERSIVO is built for barbershops: £39/month per location, website and booking included, no setup fee.';
 export const PHOREST_ALTERNATIVE_LAST_UPDATED_ISO='2026-10-08';
 export const PHOREST_ALTERNATIVE_LAST_UPDATED_LABEL='8 October 2026';

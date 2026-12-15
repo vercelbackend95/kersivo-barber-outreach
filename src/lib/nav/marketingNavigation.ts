@@ -11,7 +11,7 @@ import { BARBERSHOP_WEBSITE_DESIGN_PAGE_INDEXABLE, BARBERSHOP_WEBSITE_DESIGN_PAG
 import { BARBERSHOP_ONLINE_BOOKING_PAGE_INDEXABLE, BARBERSHOP_ONLINE_BOOKING_PAGE_PATH } from '@/lib/seo/barbershopOnlineBookingPage';
 import { BARBERSHOP_WEBSITES_PAGE_INDEXABLE, BARBERSHOP_WEBSITES_PAGE_PATH } from '@/lib/seo/barbershopWebsitesPage';
 import { KAR_PAGE_PATH } from '@/lib/seo/adminReportsExperience';
-import { KBS_PAGE_PATH } from '@/lib/seo/barbershopSoftwarePage';
+import { KBS_PAGE_INDEXABLE, KBS_PAGE_PATH } from '@/lib/seo/barbershopSoftwarePage';
 import { RETAIL_PICKUP_PAGE_PATH } from '@/lib/seo/retailPickupPage';
 import {
   HERITAGE_ADMIN_DASHBOARD_HREF,
@@ -151,6 +151,7 @@ export const MARKETING_NAV_ITEMS: readonly MarketingNavItem[] = [
     label: 'Barbershop software',
     description: 'The whole of KERSIVO, told in six scenes.',
     href: KBS_PAGE_PATH,
+    visible: KBS_PAGE_INDEXABLE,
     group: 'product',
     section: 'included',
     icon: 'overview',

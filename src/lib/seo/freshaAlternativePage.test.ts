@@ -162,7 +162,7 @@ describe('fresha-alternative page SEO foundation', () => {
     );
     expect(pageSource).not.toContain('noindex');
     expect(FRESHA_ALTERNATIVE_PAGE_PATH).toBe('/fresha-alternative');
-    expect(FRESHA_ALTERNATIVE_TITLE).toBe('Fresha Alternative UK: £39 Flat, No 20% New-Client Fee');
+    expect(FRESHA_ALTERNATIVE_TITLE).toBe('Fresha Alternative UK: Own Website & Flat Price | KERSIVO');
     expect(resolveCanonicalUrl(FRESHA_ALTERNATIVE_PAGE_PATH)).toBe(
       'https://kersivo.co.uk/fresha-alternative',
     );
