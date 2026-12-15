@@ -19,6 +19,7 @@ import { LONDON_CITY_PAGE as LONDON } from './cityPages/london';
 import { BOURNEMOUTH_CITY_PAGE as BOURNEMOUTH } from './cityPages/bournemouth';
 import { BIRMINGHAM_CITY_PAGE as BIRMINGHAM } from './cityPages/birmingham';
 import { LEEDS_CITY_PAGE as LEEDS, LEEDS_FADE_SAMPLE } from './cityPages/leeds';
+import { MANCHESTER_CITY_PAGE as MANCHESTER, MANCHESTER_FADE_SAMPLE } from './cityPages/manchester';
 import { STRIPE_FEES_NOTE } from '@/lib/pricing/claimsPolicy';
 import { MARKETING_SITEMAP_ENTRIES } from './marketingSitemap';
 import { CONTENT_CHANGED_ISO, getStaticPageLastModified } from './pageDates';
@@ -37,7 +38,7 @@ describe('city page registry', () => {
     expect(getCityPagePath(LONDON)).toBe('/barbershop-websites/london');
     expect(getCityPage('london')).toBe(LONDON);
     expect(getCityPage('LONDON')).toBe(LONDON);
-    expect(getCityPage('manchester')).toBeUndefined();
+    expect(getCityPage('glasgow')).toBeUndefined();
     expect(getCityPage(undefined)).toBeUndefined();
   });
 
@@ -598,6 +599,122 @@ describe('Leeds city page', () => {
   it('works the target queries into the H1', () => {
     expect(buildCityPageH1(LEEDS)).toBe('Barbershop website design for Leeds shops');
     expect(LEEDS.targetQueries).toContain('barbershop website design Leeds');
+  });
+});
+
+describe('Manchester city page', () => {
+  it('is published at /barbershop-websites/manchester with its own research date', () => {
+    expect(getCityPage('manchester')).toBe(MANCHESTER);
+    expect(getCityPagePath(MANCHESTER)).toBe('/barbershop-websites/manchester');
+    expect(MANCHESTER.nation).toBe('England');
+    expect(MANCHESTER.checkedIso).toBe('2026-11-30');
+  });
+
+  it('leads its snippet on Treatwell’s percentage on a £22 Manchester fade', () => {
+    expect(buildCityPageTitle(MANCHESTER)).toBe('Barbershop Website Design Manchester: Book Direct, £39 Flat');
+    expect(buildCityPageDescription(MANCHESTER)).toBe(
+      'On a £22 Manchester fade, Treatwell’s 35% on a new client is £7.70. Site, booking, deposits: £39/month flat. 0% KERSIVO commission (Stripe fees apply).',
+    );
+    expect(MANCHESTER.marketIntro.join(' ')).toContain('Treatwell’s 35% on an eligible new marketplace client to £7.70');
+  });
+
+  it('derives the price band, middle price and area bands from the listed shop sample', () => {
+    const prices = MANCHESTER_FADE_SAMPLE.map((row) => row.price).sort((a, b) => a - b);
+    expect(prices).toHaveLength(23);
+    expect([prices[0], prices[prices.length - 1]]).toEqual([14, 32]);
+    expect(prices[Math.floor(prices.length / 2)]).toBe(MANCHESTER.calculator.price);
+    const band = (areas: string[]) => {
+      const rows = MANCHESTER_FADE_SAMPLE.filter((row) => areas.includes(row.area)).map((row) => row.price).sort((a, b) => a - b);
+      return [rows.length, rows[0], rows[rows.length - 1], rows[Math.floor(rows.length / 2)]];
+    };
+    expect(band(['M1', 'M2', 'M3'])).toEqual([11, 18, 32, 23]);
+    expect(band(['M20', 'M21'])).toEqual([5, 14, 24, 20]);
+    const oldhamStreet = MANCHESTER_FADE_SAMPLE.filter((row) => row.street === 'Oldham Street').map((row) => row.price).sort();
+    expect(oldhamStreet).toEqual([18, 30]);
+    expect(new Set(MANCHESTER_FADE_SAMPLE.map((row) => row.shop)).size).toBe(23);
+    expect(MANCHESTER.prices.map((band) => band.value)).toEqual(['£14–£32', '£18–£32', '£14–£24', '£16–£30']);
+  });
+
+  it('builds Home > Barbershop Websites > Manchester', () => {
+    const crumbs = buildCityBreadcrumbJsonLd(MANCHESTER);
+    expect((crumbs.itemListElement as Array<Record<string, unknown>>).map((item) => [item.name, item.item])).toEqual([
+      ['Home', 'https://kersivo.co.uk/'],
+      ['Barbershop Websites', 'https://kersivo.co.uk/barbershop-websites'],
+      ['Manchester', 'https://kersivo.co.uk/barbershop-websites/manchester'],
+    ]);
+  });
+
+  it('has five Manchester questions in its own order: price, Google Maps, switching, rates and deposits', () => {
+    const faqs = getCityFaqs(MANCHESTER);
+    expect(faqs.map((faq) => faq.id)).toEqual(['price', 'google', 'switch', 'costs', 'deposits']);
+    const questions = faqs.map((faq) => faq.question);
+    for (const question of questions) expect(question).toContain('Manchester');
+    const joined = questions.join(' ');
+    for (const topic of [/Booksy or Fresha/, /deposits/, /Google Maps/, /business rates/, /Making Tax Digital/, /KERSIVO/]) expect(joined).toMatch(topic);
+    const items = buildCityFaqJsonLd(MANCHESTER).mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
+    expect(items).toHaveLength(5);
+    items.forEach((item, index) => {
+      expect(item.name).toBe(faqs[index].question);
+      expect(item.acceptedAnswer.text).toBe(faqs[index].answer.join(' '));
+    });
+  });
+
+  it('prices one new client at the £22 Manchester middle skin fade, where every fee is a percentage', () => {
+    expect(MANCHESTER.calculator.price).toBe(22);
+    const r = calculateCityScenario({ ...MANCHESTER.calculator, paymentMode: 'deposit' });
+    const byId = Object.fromEntries(r.competitors.map((c) => [c.id, c]));
+    expect(byId.booksy.feePerNewClient).toBe(6.6);
+    expect(byId.fresha.feePerNewClient).toBe(4.4);
+    expect(byId.treatwell.feePerNewClient).toBe(7.7);
+    expect(byId.booksy.feesToMatchKersivo).toBe(6);
+    expect(byId.fresha.feesToMatchKersivo).toBe(9);
+    expect(byId.treatwell.feesToMatchKersivo).toBe(6);
+    const intro = MANCHESTER.marketIntro.join(' ');
+    expect(intro).toContain('Booksy Boost’s 30% comes to £6.60, Fresha’s 20% to £4.40');
+    expect(intro).toContain('6 Treatwell fees add up to more than a month of Full KERSIVO');
+  });
+
+  it('works out the Stripe fee examples from the verified Stripe facts', () => {
+    const cards = MANCHESTER.costs.find((cost) => cost.id === 'cards')!;
+    expect(cards.figure).toBe('28p');
+    const body = cards.body.join(' ');
+    expect(body).toContain('1.5% + 20p');
+    expect(body).toContain('a £22 fade paid in full about 53p');
+    expect(body).toContain(STRIPE_FEES_NOTE);
+  });
+
+  it('uses the national England rules and names the councils that can bill a Manchester postcode', () => {
+    const rates = MANCHESTER.costs.find((cost) => cost.id === 'rates')!;
+    expect(rates.sourceIds).toEqual(['govMultipliers', 'hmtRhlGuidance', 'govSbrr', 'govSsb']);
+    const body = rates.body.join(' ');
+    for (const figure of ['38.2p', '43.2p', '50.8p', '£51,000', '£12,000', '£15,000', '36 months', '£2,899', '£20,000', '£800']) {
+      expect(body).toContain(figure);
+    }
+    expect(body).toMatch(/Manchester City Council, or Salford, Trafford or Stockport/);
+    expect(MANCHESTER.marketIntro[2]).toContain('Greater Manchester is ten boroughs');
+    const mtd = MANCHESTER.costs.find((cost) => cost.id === 'mtd')!.body.join(' ');
+    expect(mtd).toMatch(/6 April 2027/);
+    expect(mtd).toMatch(/£30,000/);
+    expect(mtd).toMatch(/April 2028/);
+  });
+
+  it('sets the walkthrough on Oldham Street in the Northern Quarter and names real Manchester districts', () => {
+    expect(MANCHESTER.journey.district).toBe('Northern Quarter');
+    expect(MANCHESTER.journey.near).toBe('Oldham Street');
+    expect(MANCHESTER.journey.slot).toBe('Wed 13:00');
+    expect(MANCHESTER.journey.barber).toBe('rafi');
+    expect(MANCHESTER.areas.map((area) => area.name)).toEqual([
+      'City centre, Northern Quarter and Ancoats',
+      'Fallowfield, Withington, Didsbury and Chorlton',
+      'Cheetham Hill, Levenshulme and east Manchester',
+    ]);
+    const places = MANCHESTER.areas.flatMap((area) => area.places);
+    for (const place of ['Oldham Street', 'Ancoats', 'Wilmslow Road', 'Chorlton', 'Cheetham Hill Road', 'Levenshulme']) expect(places).toContain(place);
+  });
+
+  it('works the target queries into the H1', () => {
+    expect(buildCityPageH1(MANCHESTER)).toBe('Barbershop website design for Manchester shops');
+    expect(MANCHESTER.targetQueries).toContain('barbershop website design Manchester');
   });
 });
 

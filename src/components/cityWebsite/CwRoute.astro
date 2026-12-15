@@ -27,6 +27,8 @@ interface Props {
 
 const { city } = Astro.props;
 const j = city.journey;
+/** "in the Northern Quarter" where the district takes an article, "in Peckham" otherwise. */
+const inDistrict = j.districtArticle ? `${j.districtArticle} ${j.district}` : j.district;
 const priceValue = j.servicePrice ?? city.calculator.price;
 const price = formatCityGbp(priceValue);
 const deposit = Math.min(KERSIVO_BOOKING_DEPOSIT_GBP, priceValue);
@@ -92,7 +94,7 @@ const mapId = `cw-map-${city.slug}`;
     <div class="cw-route__intro">
       <div class="cw-head">
         <p class="cw-eyebrow"><span class="cw-dot" aria-hidden="true"></span>Maps to booked · {j.district}</p>
-        <h2 id="cw-route-title" class="cw-h2">From a Maps search in {j.district} to a booking on your domain</h2>
+        <h2 id="cw-route-title" class="cw-h2">From a Maps search in {inDistrict} to a booking on your domain</h2>
       </div>
       <p class="cw-lead cw-route__lead">{j.lead}</p>
     </div>
@@ -196,7 +198,7 @@ const mapId = `cw-map-${city.slug}`;
                 </div>
                 <div class="cw-profile__card">
                   <p class="cw-profile__name">{j.shopName}</p>
-                  <p class="cw-profile__meta">Barber shop in {j.district}</p>
+                  <p class="cw-profile__meta">Barber shop in {inDistrict}</p>
                   <div class="cw-profile__actions" aria-hidden="true">
                     <span><i class="cw-ico cw-ico--dir"></i>Directions</span>
                     <span><i class="cw-ico cw-ico--call"></i>Call</span>
