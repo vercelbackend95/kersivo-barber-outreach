@@ -41,7 +41,7 @@ import {
 
 export const BARBER_COST_CALCULATOR_PAGE_PATH = '/barber-software-cost-calculator';
 
-export const BARBER_COST_CALCULATOR_TITLE = 'Barber Booking Software Cost UK: Free Calculator | KERSIVO';
+export const BARBER_COST_CALCULATOR_TITLE = 'Barber Software Cost Calculator UK | KERSIVO';
 
 export const BARBER_COST_CALCULATOR_DESCRIPTION =
   'Estimate your monthly barber booking software cost by number of barbers. Interactive UK calculator comparing 10 systems and fees. No sign-up.';

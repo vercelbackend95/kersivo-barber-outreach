@@ -8,6 +8,7 @@ import {
   KBS_DESCRIPTION,
   KBS_FAQS,
   KBS_HERO,
+  KBS_PAGE_INDEXABLE,
   KBS_PAGE_PATH,
   KBS_PLANS,
   KBS_TITLE,
@@ -26,13 +27,20 @@ const graph = () => (buildBarbershopSoftwareJsonLd() as Graph)['@graph'];
 const node = (type: string) => graph().find((n) => n['@type'] === type)!;
 
 describe('/barbershop-software (the KERSIVO story)', () => {
-  it('is indexable, canonical, in the sitemap, the Product menu and llms.txt', () => {
+  it('stays noindex and out of the sitemap, the Product menu and llms.txt until it is published', () => {
+    // Founder decision 15 Dec 2026: the page is not published or indexed until it is polished.
     expect(KBS_PAGE_PATH).toBe('/barbershop-software');
-    expect(page).not.toMatch(/noindex/);
+    expect(KBS_PAGE_INDEXABLE).toBe(false);
+    expect(page).toContain('noindex={!KBS_PAGE_INDEXABLE}');
+    expect(page).toContain('robotsFollow');
     expect(page).toContain('canonicalPath={KBS_PAGE_PATH}');
-    expect(MARKETING_SITEMAP_ENTRIES.some((entry) => entry.path === KBS_PAGE_PATH)).toBe(true);
-    expect(MARKETING_NAV_ITEMS.find((item) => item.id === 'product-software')).toMatchObject({ href: KBS_PAGE_PATH, group: 'product' });
-    expect(buildLlmsTxt('https://kersivo.co.uk')).toContain(`(https://kersivo.co.uk${KBS_PAGE_PATH})`);
+    expect(MARKETING_SITEMAP_ENTRIES.some((entry) => entry.path === KBS_PAGE_PATH)).toBe(false);
+    expect(MARKETING_NAV_ITEMS.find((item) => item.id === 'product-software')).toMatchObject({
+      href: KBS_PAGE_PATH,
+      group: 'product',
+      visible: false,
+    });
+    expect(buildLlmsTxt('https://kersivo.co.uk')).not.toContain(KBS_PAGE_PATH);
   });
 
   it('targets the head term in the title, H1 and logline, within snippet lengths', () => {

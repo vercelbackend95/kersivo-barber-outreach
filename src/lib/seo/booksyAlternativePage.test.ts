@@ -171,7 +171,7 @@ describe('booksy-alternative: metadata and URL', () => {
   it('keeps the URL and uses a query-first title and a SERP-length description that sells the switch', () => {
     expect(BOOKSY_ALTERNATIVE_PAGE_PATH).toBe('/booksy-alternative');
     // Audit P2-3: the Booksy pain (a bill that grows per barber) against one flat price.
-    expect(BOOKSY_ALTERNATIVE_TITLE).toBe(`Booksy Alternative UK: £${SAAS_MONTHLY_GBP} Flat, No Per-Barber Fees`);
+    expect(BOOKSY_ALTERNATIVE_TITLE).toBe('Booksy Alternative UK: No Per-Barber Fees | KERSIVO');
     expect(BOOKSY_ALTERNATIVE_TITLE.length).toBeLessThanOrEqual(60);
     expect(BOOKSY_ALTERNATIVE_H1).toBe('The Booksy alternative with your name on the door');
     expect(BOOKSY_ALTERNATIVE_DESCRIPTION).toBe(

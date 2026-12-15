@@ -33,6 +33,7 @@ import {
   KBS_HERO,
   KBS_SCREENS,
   KBS_NUMBERS_NOTE,
+  KBS_PAGE_INDEXABLE,
   KBS_PAGE_PATH,
   KBS_PLANS,
   KBS_PLANS_TITLE,
@@ -60,6 +61,8 @@ const CHAIRS = 6;
   title={KBS_TITLE}
   description={KBS_DESCRIPTION}
   canonicalPath={KBS_PAGE_PATH}
+  noindex={!KBS_PAGE_INDEXABLE}
+  robotsFollow
   jsonLd={[buildKersivoEntityJsonLd(), buildBarbershopSoftwareJsonLd()]}
 >
   <main class="kbs landing-overflow-guard" data-kbs>

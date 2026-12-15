@@ -17,7 +17,7 @@ import {
 
 export const ALTERNATIVES_HUB_PAGE_PATH = '/compare';
 
-export const ALTERNATIVES_HUB_TITLE = 'Best Barber Booking Software UK: 11 Systems, Prices & Fees';
+export const ALTERNATIVES_HUB_TITLE = 'Best Barber Booking Software UK: 11 Systems Compared';
 
 export const ALTERNATIVES_HUB_DESCRIPTION =
   'Booksy, Fresha, Nearcut, Treatwell and 6 more vs KERSIVO for UK barbershops: monthly cost for your team size, new-client fees and who keeps your clients.';

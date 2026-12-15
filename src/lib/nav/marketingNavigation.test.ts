@@ -83,7 +83,7 @@ describe('marketing navigation config', () => {
     const product = buildMarketingNavigation().find((group) => group.id === 'product')!;
     const included = product.sections.find((section) => section.id === 'included')!;
     expect(included.items.map((item) => item.href)).toEqual([
-      '/barbershop-software',
+      // /barbershop-software joins the menu when KBS_PAGE_INDEXABLE is switched on.
       '/barbershop-websites',
       '/barbershop-online-booking',
       '/barbershop-reports',

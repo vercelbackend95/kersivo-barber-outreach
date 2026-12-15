@@ -23,7 +23,7 @@ const snippetNewClientFee = formatPercent(requireVerifiedFreshaFact('marketplace
  * Search title: the query, the flat price, then the Fresha fee owners feel most (the Marketplace
  * new-client fee, from freshaFacts). KERSIVO charges no new-client fee. Audit P2-3.
  */
-export const FRESHA_ALTERNATIVE_TITLE = `Fresha Alternative UK: £${SAAS_MONTHLY_GBP} Flat, No ${snippetNewClientFee} New-Client Fee`;
+export const FRESHA_ALTERNATIVE_TITLE = 'Fresha Alternative UK: Own Website & Flat Price | KERSIVO';
 
 export const FRESHA_ALTERNATIVE_DESCRIPTION = `Fresha takes ${snippetNewClientFee} + VAT of a new Marketplace client’s first visit. KERSIVO: your own booking site, £${SAAS_MONTHLY_GBP}/month flat. 0% KERSIVO commission. Stripe fees apply.`;
 

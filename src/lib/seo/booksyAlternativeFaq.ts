@@ -25,7 +25,7 @@ const snippetBooksyMonthly = estimateBooksyMonthlySubscription(BOOKSY_SNIPPET_TE
  * Search title: the query first, then the Booksy pain the page answers (a bill that grows with every
  * barber) against one flat price. Audit P2-3: the page has the most impressions and a low CTR.
  */
-export const BOOKSY_ALTERNATIVE_TITLE = `Booksy Alternative UK: £${SAAS_MONTHLY_GBP} Flat, No Per-Barber Fees`;
+export const BOOKSY_ALTERNATIVE_TITLE = 'Booksy Alternative UK: No Per-Barber Fees | KERSIVO';
 
 /** Booksy's subscription for 3 barbers with VAT (from booksyFacts), then KERSIVO's offer and the commission with its Stripe qualifier. */
 export const BOOKSY_ALTERNATIVE_DESCRIPTION = `Booksy for ${BOOKSY_SNIPPET_TEAM_SIZE} barbers: ${formatGbp(snippetBooksyMonthly.incVatGbp)}/month with VAT. KERSIVO: £${SAAS_MONTHLY_GBP}/month flat, your own website, and help moving clients. 0% KERSIVO commission. Stripe fees apply.`;
